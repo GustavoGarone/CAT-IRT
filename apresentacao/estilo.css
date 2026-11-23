@@ -1,0 +1,341 @@
+/* ==========================================================================
+   CAT-IRT · estilo da apresentação (Quarto revealjs)
+   Acadêmico e leve: títulos com serifa, corpo sem serifa, fundo creme e um
+   único azul de destaque, que é a cor da entropia em todas as figuras.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,500&display=swap");
+
+:root {
+  --fundo: #fbfaf7;
+  --fundo-2: #f3f1ea;
+  --tinta: #1c1b19;
+  --tinta-2: #5f5d57;
+  --tinta-3: #8b8880;
+  --linha: #e7e4dc;
+  --azul: #2a78d6;
+  --azul-escuro: #0d3f80;
+  --azul-claro: #e6effa;
+  --verde: #1baf7a;
+  --amarelo: #eda100;
+  --cinza: #b9b6ad;
+
+  --serifa: "Source Serif 4", "Georgia", serif;
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* variáveis do reveal.js */
+  --r-background-color: var(--fundo);
+  --r-main-font: var(--sans);
+  --r-main-font-size: 30px;
+  --r-main-color: var(--tinta);
+  --r-heading-font: var(--serifa);
+  --r-heading-color: var(--tinta);
+  --r-heading-font-weight: 600;
+  --r-heading-text-transform: none;
+  --r-heading-letter-spacing: -0.01em;
+  --r-link-color: var(--azul);
+  --r-link-color-hover: var(--azul-escuro);
+  --r-selection-background-color: var(--azul-claro);
+  --r-code-font: var(--mono);
+}
+
+.reveal-viewport { background: var(--fundo); }
+
+.reveal { color: var(--tinta); font-family: var(--sans); }
+.reveal .slides { text-align: left; }
+.reveal .slides section { line-height: 1.45; }
+.reveal p, .reveal li { color: var(--tinta); }
+.reveal strong { font-weight: 600; color: var(--tinta); }
+.reveal em { color: var(--tinta-2); }
+
+/* -------------------------------------------------------------- títulos -- */
+
+.reveal h1, .reveal h2, .reveal h3 { font-family: var(--serifa); text-wrap: balance; }
+
+.reveal h2 {
+  font-size: 1.45em;
+  font-weight: 600;
+  margin-bottom: 0.7em;
+  padding-bottom: 0.28em;
+  position: relative;
+}
+.reveal h2::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 2.2em; height: 3px;
+  border-radius: 2px;
+  background: var(--azul);
+}
+.reveal h3 { font-size: 1em; font-weight: 600; color: var(--tinta-2); margin-bottom: 0.4em; }
+
+/* --------------------------------------------------- slide de título -- */
+
+.reveal #title-slide { text-align: left; padding-left: 0.4em; }
+.reveal #title-slide .title {
+  font-family: var(--serifa);
+  font-size: 2.05em;
+  font-weight: 600;
+  line-height: 1.12;
+  max-width: 19em;
+  margin-bottom: 0.3em;
+  color: var(--tinta);
+}
+.reveal #title-slide .subtitle {
+  font-family: var(--serifa);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.05em;
+  color: var(--tinta-2);
+  margin-bottom: 1.6em;
+}
+.reveal #title-slide .quarto-title-authors { justify-content: flex-start; margin: 0; padding: 0; }
+.reveal #title-slide .quarto-title-author,
+.reveal #title-slide .quarto-title-author-name { margin: 0; padding: 0; }
+.reveal #title-slide .quarto-title-author-name,
+.reveal #title-slide .date {
+  font-family: var(--sans);
+  font-size: 0.72em;
+  color: var(--tinta-2);
+}
+.reveal #title-slide::before {
+  content: "";
+  display: block;
+  width: 3.2em; height: 6px;
+  border-radius: 3px;
+  margin-bottom: 1.1em;
+  background: linear-gradient(90deg, var(--azul) 0 60%, var(--verde) 60% 80%, var(--amarelo) 80%);
+}
+
+/* ------------------------------------------------- slides de seção (#) -- */
+
+.reveal .slides section.level1.title-slide,
+.reveal .slides section.level1 { text-align: left; }
+.reveal .slides section.level1 > h1 {
+  font-size: 2.2em;
+  font-weight: 600;
+  color: var(--tinta);
+  padding-left: 0.55em;
+  border-left: 8px solid var(--azul);
+  line-height: 1.1;
+}
+.reveal .slides section.level1 > h1 + p {
+  padding-left: 1.05em;
+  margin-top: 0.6em;
+  color: var(--tinta-2);
+  font-family: var(--serifa);
+  font-style: italic;
+  font-size: 0.95em;
+}
+
+/* --------------------------------------------------------------- listas -- */
+
+.reveal ul { list-style: none; margin-left: 0; padding-left: 0; }
+.reveal ul > li { position: relative; padding-left: 1.05em; margin: 0.32em 0; }
+.reveal ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.12em; top: 0.62em;
+  width: 0.38em; height: 0.38em;
+  border-radius: 50%;
+  background: var(--azul);
+}
+.reveal ul ul, .reveal ol ul { list-style: none; }
+.reveal ul ul > li { font-size: 0.9em; margin: 0.18em 0; }
+.reveal ul ul > li::before { background: var(--cinza); width: 0.3em; height: 0.3em; top: 0.6em; }
+.reveal ol > li { margin: 0.32em 0; }
+.reveal ol > li::marker { color: var(--azul); font-weight: 700; font-family: var(--serifa); }
+
+/* -------------------------------------------------------------- figuras -- */
+
+.reveal img { border-radius: 6px; }
+.reveal .quarto-figure-center > figure { text-align: center; }
+.reveal figcaption, .reveal .legenda {
+  font-size: 0.56em;
+  color: var(--tinta-2);
+  text-align: left;
+  margin-top: 0.35em;
+  line-height: 1.4;
+}
+
+/* -------------------------------------------------------------- tabelas -- */
+
+.reveal table {
+  border-collapse: collapse;
+  font-size: 0.66em;
+  margin: 0.4em 0;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+.reveal table th {
+  font-weight: 600;
+  color: var(--tinta-2);
+  border-bottom: 2px solid var(--tinta) !important;
+  border-top: none;
+  padding: 0.45em 0.9em;
+  text-align: right;
+}
+.reveal table td {
+  border-bottom: 1px solid var(--linha);
+  padding: 0.42em 0.9em;
+  text-align: right;
+}
+.reveal table th:first-child, .reveal table td:first-child { text-align: left; }
+.reveal table tbody tr:last-child td { border-bottom: 2px solid var(--tinta); }
+.reveal table tr.destaque td, .reveal table td.destaque { background: var(--azul-claro); font-weight: 600; }
+.reveal table .tag { font-size: 0.86em; vertical-align: 0.05em; }
+.reveal table .katex { font-size: 1em; }
+
+/* ---------------------------------------------------------- componentes -- */
+
+/* Pergunta / citação em destaque */
+.reveal .pergunta {
+  font-family: var(--serifa);
+  font-size: 1.32em;
+  line-height: 1.32;
+  font-weight: 500;
+  color: var(--tinta);
+  border-left: 6px solid var(--azul);
+  padding: 0.25em 0 0.25em 0.9em;
+  margin: 0.6em 0 0.8em;
+}
+
+/* Cartões com número grande */
+.reveal .cartoes { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 0.7em; margin-top: 0.4em; }
+.reveal .cartao {
+  background: #fff;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 0.65em 0.8em 0.7em;
+  box-shadow: 0 1px 2px rgba(28, 27, 25, 0.04), 0 6px 18px -10px rgba(28, 27, 25, 0.12);
+}
+.reveal .cartao .num {
+  font-family: var(--serifa);
+  font-size: 1.9em;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--azul);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.reveal .cartao .num.neutro { color: var(--tinta); }
+.reveal .cartao .rot { font-size: 0.58em; color: var(--tinta-2); line-height: 1.35; margin-top: 0.3em; }
+
+/* Caixa de fórmula */
+.reveal .formula {
+  background: #fff;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 0.5em 0.9em;
+  margin: 0.4em 0 0.6em;
+  font-size: 0.86em;
+}
+.reveal .formula.azul { border-top: 4px solid var(--azul); }
+.reveal .formula.verde { border-top: 4px solid var(--verde); }
+
+/* Etiquetas com a cor de cada critério */
+.reveal .tag {
+  display: inline-block;
+  font-size: 0.62em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.12em 0.6em;
+  border-radius: 999px;
+  vertical-align: 0.18em;
+}
+.reveal .tag.entropia { background: var(--azul-claro); color: var(--azul-escuro); }
+.reveal .tag.fisher { background: #e3f6ee; color: #0e6e4b; }
+.reveal .tag.mle { background: #fdf1d6; color: #8a5c00; }
+.reveal .tag.neutra { background: var(--fundo-2); color: var(--tinta-2); }
+
+/* Mensagem-chave abaixo de uma figura */
+.reveal .chave {
+  font-size: 0.72em;
+  background: var(--azul-claro);
+  border-radius: 10px;
+  padding: 0.45em 0.8em;
+  margin-top: 0.45em;
+  color: var(--tinta);
+}
+.reveal .chave strong { color: var(--azul-escuro); }
+
+/* Texto auxiliar */
+.reveal .pequeno { font-size: 0.66em; color: var(--tinta-2); }
+.reveal .muted { color: var(--tinta-3); }
+.reveal .azul { color: var(--azul); }
+
+/* Ciclo do CAT (diagrama em HTML) */
+.reveal .ciclo { display: flex; align-items: stretch; gap: 0.35em; margin: 0.9em 0 0.5em; }
+.reveal .ciclo .passo {
+  flex: 1;
+  background: #fff;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 0.5em 0.6em;
+  font-size: 0.62em;
+  line-height: 1.35;
+  color: var(--tinta-2);
+}
+.reveal .ciclo .passo b {
+  display: block;
+  font-family: var(--serifa);
+  font-size: 1.28em;
+  font-weight: 600;
+  color: var(--tinta);
+  margin-bottom: 0.2em;
+}
+.reveal .ciclo .passo.foco { border: 2px solid var(--azul); background: var(--azul-claro); }
+.reveal .ciclo .seta { align-self: center; color: var(--tinta-3); font-size: 0.9em; }
+
+/* Código */
+.reveal pre { border-radius: 10px; box-shadow: none; width: 100%; }
+.reveal pre code {
+  background: var(--fundo-2);
+  color: var(--tinta);
+  font-size: 0.6em;
+  line-height: 1.5;
+  padding: 0.8em 1em;
+  border-radius: 10px;
+  max-height: none;
+}
+.reveal code { font-family: var(--mono); }
+.reveal p code, .reveal li code {
+  background: var(--fundo-2);
+  padding: 0.05em 0.35em;
+  border-radius: 5px;
+  font-size: 0.85em;
+}
+
+/* Referências */
+.reveal .referencias p, .reveal .referencias li { font-size: 0.6em; line-height: 1.45; color: var(--tinta-2); }
+
+/* --------------------------------------------- chrome do reveal.js -- */
+
+.reveal .progress { color: var(--azul); height: 4px; }
+.reveal .slide-number {
+  background: transparent;
+  color: var(--tinta-3);
+  font-family: var(--sans);
+  font-size: 15px;
+  right: 22px; bottom: 16px;
+}
+.reveal .footer, .reveal .footer p { color: var(--tinta-3); font-size: 14px; bottom: 10px; }
+.reveal .controls { color: var(--azul); }
+
+/* Imagens: altura controlada no .qmd; aqui só a centralização */
+.reveal .slides img.r-stretch { max-height: 100%; }
+.reveal p > img:only-child { display: block; margin-left: auto; margin-right: auto; }
+
+/* Slide de encerramento */
+.reveal .slides section.encerramento { text-align: center; }
+.reveal .slides section.encerramento h2 { display: inline-block; font-size: 2.2em; }
+.reveal .slides section.encerramento h2::after { left: 50%; transform: translateX(-50%); width: 1.6em; }
+.reveal .slides section.encerramento .pergunta {
+  border-left: none;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+  padding: 0.7em 1em;
+  max-width: 22em;
+  margin: 0.9em auto 1em;
+  font-style: italic;
+}
