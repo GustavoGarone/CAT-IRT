@@ -6,8 +6,9 @@
 # (resíduo de 6 a 22 pontos). Examinados sem nenhum acerto recebem nota 0 do INEP.
 source("R/tri.R"); source("R/dados.R")
 
-banco <- carregar_itens()
-dados <- carregar_respostas(banco$mapa, sel_aleatorio(5000, seed = 1))
+area <- area_dos_args()   # Rscript scripts/01_validar_escala.R [MT|CN|CH|LC]
+banco <- carregar_itens(area = area)
+dados <- carregar_respostas(banco$mapa, sel_aleatorio(5000, seed = 1), area = area)
 ok <- dados$nota > 0
 cat(sprintf("Examinados com nota 0 (excluídos): %d, todos com %s acertos\n",
             sum(!ok), paste(unique(rowSums(dados$R)[!ok]), collapse = ",")))

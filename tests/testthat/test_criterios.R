@@ -45,12 +45,12 @@ test_that("MEPV e entropia esperada de 1 item batem com integração numérica",
       px <- integrate(f, -Inf, Inf)$value
       m <- integrate(function(t) t * f(t), -Inf, Inf)$value / px
       v <- integrate(function(t) (t - m)^2 * f(t), -Inf, Inf)$value / px
-      h <- integrate(function(t) { d <- f(t) / px; ifelse(d > 0, -d * log(d), 0) }, -Inf, Inf)$value
+      h <- integrate(function(t) { d <- f(t) / px; ifelse(d > 0, -d * log2(d), 0) }, -Inf, Inf)$value
       ev <- ev + px * v
       eh <- eh + px * h
     }
     expect_equal(valor_mepv(e, cand, ctx), ev, tolerance = 1e-4)
-    expect_equal(valor_entropia(e, cand, ctx), eh - log(ctx$passo), tolerance = 1e-4)
+    expect_equal(valor_entropia(e, cand, ctx), eh - log2(ctx$passo), tolerance = 1e-4)
   }
 })
 
@@ -82,7 +82,7 @@ test_that("KL bate com a integral numérica no intervalo theta_hat +- delta", {
   for (cand in 2:4) {
     P <- function(t) drop(prob_3pl(t, it$a[cand], it$b[cand], it$c[cand]))
     p0 <- P(e$eap)
-    kl <- function(t) p0 * log(p0 / P(t)) + (1 - p0) * log((1 - p0) / (1 - P(t)))
+    kl <- function(t) p0 * log2(p0 / P(t)) + (1 - p0) * log2((1 - p0) / (1 - P(t)))
     lim <- range(ctx$theta[q])
     ref <- integrate(kl, lim[1], lim[2])$value
     expect_equal(valor_kl(e, cand, ctx), ref, tolerance = 1e-3)

@@ -3,14 +3,15 @@
 #   A2: post-hoc, 5 mil do quartil superior da nota      (respostas reais)
 #   S1: 10 mil theta verdadeiros sorteados dos EAPs completos de A1 (respostas do 3PL)
 #   S2: theta verdadeiro em {-2, -1,5, ..., 4}, 500 por ponto      (respostas do 3PL)
-# Uso: Rscript scripts/02_simular.R [piloto]
+# Uso: Rscript scripts/02_simular.R [MT|CN|CH|LC] [piloto]   (MT se a área for omitida)
 source("R/tri.R"); source("R/dados.R"); source("R/criterios.R"); source("R/cat.R")
 
-piloto <- identical(commandArgs(trailingOnly = TRUE), "piloto")
+piloto <- "piloto" %in% commandArgs(trailingOnly = TRUE)
+area <- area_dos_args(extras = "piloto")
 nucleos <- parallel::detectCores()
 dir.create("results", showWarnings = FALSE)
 
-banco <- carregar_itens()
+banco <- carregar_itens(area = area)
 ctx <- criar_ctx(banco$itens, D = 1)   # D = 1 e priori N(0,1): ver scripts/01_validar_escala.R
 
 gerar_3pl <- function(theta, seed) {
@@ -25,14 +26,15 @@ simular <- function(nome, R, info, seed) {
   ref <- eap_matriz(R, ctx)
   info <- data.frame(id = seq_len(nrow(R)), info, theta_completo = ref[, "eap"],
                      psd_completo = ref[, "psd"])
-  arrow::write_parquet(traj, sprintf("results/trajetorias_%s.parquet", nome))
-  arrow::write_parquet(info, sprintf("results/examinados_%s.parquet", nome))
-  cat(sprintf("%s: %d examinados x %d critérios em %.1f min\n", nome, nrow(R),
+  arrow::write_parquet(traj, arq_resultado("trajetorias", nome, area))
+  arrow::write_parquet(info, arq_resultado("examinados", nome, area))
+  cat(sprintf("%s %s: %d examinados x %d critérios em %.1f min\n", area, nome, nrow(R),
               length(CRITERIOS), as.numeric(difftime(Sys.time(), t0, units = "mins"))))
 }
 
 if (piloto) {
-  d <- carregar_respostas(banco$mapa, sel_aleatorio(200, seed = 2023))
+  d <- carregar_respostas(banco$mapa, sel_aleatorio(200, seed = 2023), area = area)
+  cat("Área:", AREAS[[area]]$nome, "\n")
   for (nm in names(CRITERIOS)) {
     t <- system.time(rodar_todos(d$R, CRITERIOS[nm], ctx, seed = 1, nucleos = 1))["elapsed"]
     cat(sprintf("%-10s %.1f ms por examinado (1 núcleo)\n", nm, 1000 * t / 200))
@@ -41,10 +43,10 @@ if (piloto) {
 }
 
 # A1 e A2: respostas reais
-a1 <- carregar_respostas(banco$mapa, sel_aleatorio(10000, seed = 2023))
+a1 <- carregar_respostas(banco$mapa, sel_aleatorio(10000, seed = 2023), area = area)
 simular("A1", a1$R, data.frame(nota = a1$nota, prova = a1$prova, linha = a1$linha), seed = 1e6)
 
-a2 <- carregar_respostas(banco$mapa, sel_quartil_superior(5000, seed = 2024))
+a2 <- carregar_respostas(banco$mapa, sel_quartil_superior(5000, seed = 2024), area = area)
 simular("A2", a2$R, data.frame(nota = a2$nota, prova = a2$prova, linha = a2$linha), seed = 2e6)
 
 # S1: theta verdadeiro da distribuição empírica dos EAPs completos de A1

@@ -10,9 +10,10 @@ minimiza <- function(valor) function(estado, disp, ctx) disp[which.min(valor(est
 crit_aleatorio <- function(estado, disp, ctx) disp[sample.int(length(disp), 1)]
 
 # Informação de Fisher nos itens disponíveis, avaliada em theta_hat
+# (as colunas são indexadas direto: ctx$itens[disp, ] custa caro no laço de seleção)
 info_em <- function(theta_hat, disp, ctx) {
-  it <- ctx$itens[disp, ]
-  drop(info_3pl(theta_hat, it$a, it$b, it$c, ctx$D))
+  it <- ctx$itens
+  drop(info_3pl(theta_hat, it$a[disp], it$b[disp], it$c[disp], ctx$D))
 }
 
 valor_mfi_eap <- function(estado, disp, ctx) info_em(estado$eap, disp, ctx)
@@ -32,20 +33,20 @@ valor_lwi <- function(estado, disp, ctx) {
 }
 
 # KL global (Chang & Ying, 1996): integral de KL_j(theta_hat || theta) em
-# theta_hat +- delta / sqrt(k), com theta_hat = EAP
+# theta_hat +- delta / sqrt(k), com theta_hat = EAP. Em bits.
 valor_kl <- function(estado, disp, ctx, delta = 3) {
   r <- delta / sqrt(max(estado$k, 1))
   q <- which(abs(ctx$theta - estado$eap) <= r)
-  it <- ctx$itens[disp, ]
-  p0 <- drop(prob_3pl(estado$eap, it$a, it$b, it$c, ctx$D))
-  Pq <- ctx$P[q, disp, drop = FALSE]
-  # KL = p0 log(p0 / P) + (1 - p0) log((1 - p0) / (1 - P))
-  kl <- sweep(-log(Pq), 2, p0, "*") + sweep(-log1p(-Pq), 2, 1 - p0, "*") +
-    rep(p0 * log(p0) + (1 - p0) * log1p(-p0), each = length(q))
+  it <- ctx$itens
+  p0 <- drop(prob_3pl(estado$eap, it$a[disp], it$b[disp], it$c[disp], ctx$D))
   # Regra do trapézio: o intervalo é truncado, então as bordas pesam metade
   pesos <- rep(ctx$passo, length(q))
   pesos[c(1, length(q))] <- ctx$passo / 2
-  drop(pesos %*% kl)
+  # KL = p0 log2(p0 / P) + (1 - p0) log2((1 - p0) / (1 - P)), integrada termo a termo com
+  # log P e log(1 - P) pré-computados em ctx. O termo de p0 usa xlogx (0 em p0 = 0 ou 1).
+  lp <- drop(pesos %*% ctx$logP[q, disp, drop = FALSE])
+  l1 <- drop(pesos %*% ctx$log1mP[q, disp, drop = FALSE])
+  -(p0 * lp + (1 - p0) * l1) / log(2) + (xlogx(p0) + xlogx(1 - p0)) * sum(pesos)
 }
 
 # Posterioris não normalizadas após cada resposta possível ao item candidato (Q x J):
@@ -65,8 +66,8 @@ valor_mepv <- function(estado, disp, ctx) {
   ev(A$A1) + ev(A$A0)
 }
 
-# Entropia posterior esperada: sum_x P(x) H(pi(theta | x)),
-# usando P(x) H_x = -sum Ax log Ax + P(x) log P(x)
+# Entropia posterior esperada, em bits: sum_x P(x) H(pi(theta | x)),
+# usando P(x) H_x = -sum Ax log2 Ax + P(x) log2 P(x)
 valor_entropia <- function(estado, disp, ctx) {
   A <- candidatas(estado, disp, ctx)
   eh <- function(Ax) -colSums(xlogx(Ax)) + xlogx(colSums(Ax))

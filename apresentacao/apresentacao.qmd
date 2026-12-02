@@ -1,8 +1,15 @@
 ---
 title: "Entropia a posteriori na seleção de itens de testes adaptativos"
-subtitle: "Uma comparação com a informação de Fisher no ENEM 2023 · Matemática"
-author: "Minze"
-date: "2026-11-23"
+subtitle: "Comparação com a informação de Fisher nas quatro provas objetivas do ENEM 2023"
+author:
+  - "Caio Mendes de Almeida (15444560)"
+  - "Eduardo Yukio Garrafa Ishihara (15449012)"
+  - "Gabriel Sanches (15453827)"
+  - "Gustavo Silva Garone (15458155)"
+  - "Ian Barquette Loures (15459667)"
+  - "João Victor Gonçalves de Sousa (15463912)"
+  - "Kadu Barrille (15466342)"
+date: "2026-12-02"
 date-format: "D [de] MMMM [de] YYYY"
 lang: pt-BR
 format:
@@ -11,66 +18,67 @@ format:
     css: estilo.css
     width: 1280
     height: 720
-    margin: 0.08
+    margin: 0.07
     slide-number: c/t
     progress: true
     hash: true
-    transition: fade
-    transition-speed: fast
+    transition: none
     center: false
     auto-stretch: false
-    footer: "CAT-IRT · ENEM 2023 · Matemática"
     embed-resources: true
     html-math-method: katex
+    pdf-max-pages-per-slide: 1
+    pdf-separate-fragments: false
 ---
 
 # Motivação
 
 Como escolher a próxima questão de um teste adaptativo?
 
-## Testes adaptativos computadorizados
+## Testes adaptativos
 
-Num CAT, cada questão é escolhida a partir do que já se sabe sobre o examinado.
+Em um teste adaptativo (CAT), cada item é escolhido a partir das respostas anteriores.
 
 ::: ciclo
 ::: passo
-<b>Responde</b>
-o examinado responde ao item escolhido
+<b>Resposta</b>
+o participante responde ao item
 :::
 [→]{.seta}
 
 ::: passo
-<b>Atualiza</b>
+<b>Atualização</b>
 a posteriori π(θ | respostas) é recalculada
 :::
 [→]{.seta}
 
 ::: {.passo .foco}
-<b>Escolhe</b>
-o **critério de seleção** decide o próximo item
+<b>Seleção</b>
+um critério define o próximo item
 :::
 [→]{.seta}
 
 ::: passo
-<b>Para?</b>
-se a precisão já basta, encerra; senão, volta ao início
+<b>Parada</b>
+o teste termina quando a precisão basta
 :::
 :::
 
-- O critério clássico é a **informação de Fisher**, que mede a precisão num único ponto, a estimativa $\hat\theta$.
-- Nossa proposta é a **entropia a posteriori esperada**, que usa *toda* a distribuição de θ.
+- O critério clássico usa a informação de Fisher no ponto $\hat\theta$.
+- Este trabalho avalia a entropia a posteriori esperada, calculada sobre toda a distribuição de θ.
 
-## Pergunta de pesquisa
+## Pergunta
 
 ::: pergunta
-Selecionar itens pela entropia a posteriori esperada faz o teste chegar à precisão desejada com **menos itens** do que a informação de Fisher?
+A seleção pela entropia a posteriori esperada atinge a precisão desejada com menos itens que a informação de Fisher?
 :::
 
-- **Precisão desejada:** desvio padrão a posteriori (PSD) de θ **≤ 0,3**.
-- **Comparação justa:** mesmos examinados, mesmas respostas e mesmo banco de itens para todos os critérios.
+- Precisão desejada: desvio padrão a posteriori (PSD) de θ até 0,3.
+- Com θ na escala N(0, 1), isso equivale a uma confiabilidade de 1 − 0,3² ≈ 0,91. É também o critério de parada padrão do mirtCAT (Chalmers, 2016).
+- Todos os critérios usam os mesmos participantes, as mesmas respostas e o mesmo banco de itens.
 
 ::: notes
-PSD é o desvio padrão a posteriori de θ, o "erro padrão" do EAP. A regra de parada PSD ≤ 0,3 é a usual em CAT (também é o padrão do mirtCAT).
+PSD é o desvio padrão a posteriori de θ, o "erro padrão" do EAP. A parada em PSD ≤ 0,3 é a regra padrão do mirtCAT (argumento min_SEM = 0,3). Confiabilidade: 1 − PSD²/Var(θ), com Var(θ) = 1 pela priori N(0, 1).
 :::
 
 # Dados e modelo
@@ -80,38 +88,37 @@ ENEM 2023, prova de Matemática, com os parâmetros oficiais do INEP
 ## O banco de itens
 
 :::: {.columns}
-::: {.column width="52%"}
-- **4 cadernos** (1211–1214), com cerca de 2,68 milhões de participantes
-- **45 itens**, dos quais 2 foram anulados, o que deixa **43 itens válidos**
-- Parâmetros **3PL oficiais do INEP**, sem nova calibração
-- Os mesmos itens aparecem em posições diferentes em cada cor e foram alinhados pela tripla (a, b, c)
+::: {.column width="48%"}
+- 4 cadernos e 2,68 milhões de participantes
+- 43 itens válidos, pois 2 dos 45 foram anulados
+- Parâmetros do modelo 3PL publicados pelo INEP, sem nova calibração
 :::
 
-::: {.column width="48%"}
-::: {.formula .azul}
-**Modelo logístico de 3 parâmetros**
-
+::: {.column width="52%"}
+::: formula
 $$P_j(\theta) = c_j + \frac{1 - c_j}{1 + e^{-a_j(\theta - b_j)}}$$
 
-**Estimação:** EAP com priori N(0, 1), em uma grade de 201 pontos entre −5 e 5.
+$a_j$: discriminação, $b_j$: dificuldade, $c_j$: acerto casual
+
+θ estimado por EAP, com priori N(0, 1) em uma grade de 201 pontos entre −5 e 5.
 :::
 :::
 ::::
 
-## Validação: reproduzimos a nota oficial
+## Validação da escala
 
 :::: {.columns}
-::: {.column width="60%"}
-![](figuras/validacao_nota.png){height="480px"}
+::: {.column width="56%"}
+![](figuras/validacao_nota.png){height="470px"}
 :::
 
-::: {.column width="40%"}
-- O EAP do teste completo reproduz `NU_NOTA_MT` **quase exatamente**.
-- A escala do INEP para 2023 é **500 + 129,6·θ**, e não 500 + 100·θ.
-- Isso confirma o modelo: 3PL com D = 1 e priori N(0, 1).
+::: {.column width="44%" .lateral}
+O EAP do teste completo reproduz a nota oficial com correlação de 0,999999.
+
+Dessa forma, o modelo usado aqui coincide com o do INEP: 3PL com D = 1 e priori N(0, 1).
 
 ::: legenda
-Amostra aleatória de 10 mil participantes. A nota do INEP é 0 para quem não acerta nenhum item, e esses casos foram excluídos do gráfico.
+10 mil participantes. Quem não acerta nenhum item recebe nota 0 e ficou fora do gráfico.
 :::
 :::
 ::::
@@ -119,229 +126,261 @@ Amostra aleatória de 10 mil participantes. A nota do INEP é 0 para quem não a
 ## Uma prova difícil
 
 :::: {.columns}
-::: {.column width="58%"}
-![](figuras/informacao_teste.png){height="480px"}
+::: {.column width="56%"}
+![](figuras/informacao_teste.png){height="470px"}
 :::
 
-::: {.column width="42%"}
-- A informação está concentrada em **θ entre 1 e 3**: a maioria dos itens tem b > 1 (traços no eixo).
-- A maior parte dos examinados está **abaixo de θ = 1**.
-- Para θ < 0, a PSD **não passa de cerca de 0,63** nem com os 43 itens.
+::: {.column width="44%" .lateral}
+A informação se concentra entre θ = 1 e θ = 3, enquanto a maioria dos participantes está abaixo de θ = 1.
+
+Para θ < 0, a PSD fica em torno de 0,63 mesmo com os 43 itens.
 
 ::: chave
-Só **28%** da amostra aleatória chega a PSD ≤ 0,3, mesmo respondendo à prova inteira.
+Só 28% da amostra aleatória chega a PSD ≤ 0,3.
+:::
+
+::: legenda
+Traços: dificuldade $b_j$ de cada item.
 :::
 :::
 ::::
 
 # Critérios de seleção
 
-Um ponto ou a distribuição inteira
+Informação em um ponto ou na distribuição inteira
 
-## Fisher × entropia
+## Fisher e entropia
 
 :::: {.columns}
-::: {.column width="50%"}
-### [Fisher (EAP)]{.tag .fisher} &nbsp; o clássico
+::: {.column width="47%"}
+### [Fisher]{.tag .fisher}
 
-::: {.formula .verde}
+::: {.formula .laranja}
 $$j^\ast = \arg\max_j \; I_j(\hat\theta)$$
 
 $$I_j(\theta) = a_j^2\,\frac{1-P_j}{P_j}\left(\frac{P_j - c_j}{1-c_j}\right)^{2}$$
 :::
 
-- Avalia a curvatura da verossimilhança **num único ponto**, $\hat\theta$.
-- Variante: $\hat\theta$ = MLE [Fisher (MLE)]{.tag .mle}
+Curvatura da verossimilhança no ponto $\hat\theta$, que pode ser o EAP ou o MLE.
 :::
 
-::: {.column width="50%"}
-### [Entropia]{.tag .entropia} &nbsp; a proposta
+::: {.column width="53%"}
+### [Entropia]{.tag .entropia}
 
 ::: {.formula .azul}
-$$j^\ast = \arg\min_j \sum_{x=0}^{1} \Pr(X_j = x \mid \mathbf{r})\; H\big[\pi(\theta \mid \mathbf{r}, x)\big]$$
+$$j^\ast = \arg\min_j \sum_{x=0}^{1} \Pr(X_j = x \mid \mathbf{r})\, H\big[\pi(\theta \mid \mathbf{r}, x)\big]$$
 
 $$\Pr(X_j = 1 \mid \mathbf{r}) = \int P_j(\theta)\,\pi(\theta \mid \mathbf{r})\,d\theta$$
 
-$$H[\pi] = -\int \pi \log \pi \, d\theta$$
+$$H[\pi] = -\int \pi \log_2 \pi \, d\theta$$
 :::
 
-- Antecipa as **duas posterioris possíveis**, para acerto e para erro.
-- As pondera pela **preditiva posterior**, que usa toda a incerteza sobre θ.
+Média da entropia das duas posterioris possíveis, ponderada pela probabilidade de cada resposta.
 :::
 ::::
 
-## A posteriori que a entropia enxerga
-
-![](figuras/posteriori_evolucao.png){height="430px" fig-align="center"}
-
-::: legenda
-Um examinado do quartil superior (θ do teste completo ≈ 1,7), sob o critério da entropia. Partindo da priori N(0, 1) (k = 0), a posteriori se desloca e se estreita: com 15 itens, a PSD já está abaixo de 0,3.
-:::
-
-## Mesma informação, escolhas diferentes
+## Entropia esperada e informação mútua
 
 :::: {.columns}
-::: {.column width="62%"}
-![](figuras/criterios_estado.png){height="460px"}
+::: {.column width="55%"}
+::: {.formula .azul}
+$$I(\theta; X_j \mid \mathbf{r}) = \underbrace{H(\theta \mid \mathbf{r})}_{\text{não depende de } j} - \underbrace{H(\theta \mid X_j, \mathbf{r})}_{\text{entropia esperada}}$$
+
+$$\arg\min_j \; \mathbb{E}\,H \;=\; \arg\max_j \; I(\theta; X_j \mid \mathbf{r})$$
+
+Pela simetria, com $\bar p_j = \Pr(X_j = 1 \mid \mathbf{r})$ e $h$ a entropia binária:
+
+$$I = \underbrace{h(\bar p_j)}_{\text{resposta incerta}} - \underbrace{\mathbb{E}_{\theta \mid \mathbf{r}}\, h\big(P_j(\theta)\big)}_{\text{ruído com } \theta \text{ conhecido}}$$
+:::
 :::
 
-::: {.column width="38%"}
-Na escolha do **1º item**, com $\hat\theta$ = 0:
+::: {.column width="45%"}
+| | [Fisher]{.tag .fisher} | [Entropia]{.tag .entropia} |
+|:--|:--|:--|
+| Mede | curvatura da verossimilhança | bits de informação sobre θ |
+| Onde | no ponto $\hat\theta$ | em toda a posteriori |
+| Limite | nenhum | $h(\bar p_j) \le 1$ bit |
 
-- os dois critérios ordenam os itens de forma **parecida**;
-- o Fisher escolhe um item fácil, centrado em $\hat\theta$ = 0;
-- a entropia escolhe um item **muito discriminativo** (a = 3) um pouco acima, porque considera toda a incerteza da priori e não só o ponto $\hat\theta$.
+::: legenda
+Um item informativo tem resposta difícil de prever ($\bar p_j \approx 1/2$) e pouco ruído quando θ é conhecido, como acontece com discriminação alta e acerto casual baixo.
+:::
 :::
 ::::
 
-## Outros critérios na comparação
+::: chave
+Com a posteriori aproximadamente normal, de variância σ², vale $I \approx \tfrac12 \log_2\!\big(1 + \sigma^2 I_j(\hat\theta)\big)$. Como essa expressão cresce com $I_j(\hat\theta)$, os dois critérios coincidem quando σ² é pequeno e divergem no início do teste.
+:::
 
-| Critério | Ideia | Usa $\hat\theta$? |
-|:----------|:------------------------------|:-------:|
-| [Fisher (EAP)]{.tag .fisher} | informação em $\hat\theta$ = EAP | sim |
-| [Fisher (MLE)]{.tag .mle} | informação em $\hat\theta$ = MLE (EAP enquanto o MLE não existe) | sim |
-| [MEPV]{.tag .neutra} | mínima variância posterior esperada | não |
-| [KL global]{.tag .neutra} | Kullback–Leibler integrada em $\hat\theta \pm 3/\sqrt{k}$ | sim |
-| [LWI]{.tag .neutra} | informação ponderada pela verossimilhança | não |
-| [Aleatório]{.tag .neutra} | controle | não |
-| [Entropia]{.tag .entropia} | mínima entropia posterior esperada | **não** |
+## As duas respostas possíveis
+
+![](figuras/duas_posterioris.png){height="390px" fig-align="center"}
+
+::: chave
+No 1º item, com a priori N(0, 1), os dois critérios selecionam itens diferentes. O item de maior informação mútua tem respostas mais equilibradas (40% e 60%) e separa melhor as duas posterioris.
+:::
 
 ::: legenda
-Todos usam EAP com priori N(0, 1) como estimador de θ. Assim, as diferenças vêm só da escolha dos itens.
+Área cinza: priori. Entre parênteses: probabilidade preditiva de cada resposta. O KL global seleciona o mesmo item da entropia, e o MEPV o mesmo do Fisher.
+:::
+
+## A posteriori ao longo do teste
+
+![](figuras/posteriori_evolucao.png){height="400px" fig-align="center"}
+
+::: legenda
+Um participante do quartil superior (θ do teste completo ≈ 1,7), com seleção pela entropia. A posteriori se desloca e se estreita, e com 15 itens a PSD já está abaixo de 0,3.
+:::
+
+## Critérios comparados {.centro}
+
+| Critério | Ideia | Usa $\hat\theta$ |
+|:----------|:------------------------------|:-------:|
+| [Fisher (EAP)]{.tag .fisher} | informação de Fisher em $\hat\theta$ = EAP | sim |
+| [Fisher (MLE)]{.tag .mle} | informação de Fisher em $\hat\theta$ = MLE | sim |
+| [KL global]{.tag .neutra} | Kullback–Leibler integrada em $\hat\theta \pm 3/\sqrt{k}$ | sim |
+| [MEPV]{.tag .neutra} | mínima variância posterior esperada | não |
+| [LWI]{.tag .neutra} | informação ponderada pela verossimilhança | não |
+| [Aleatório]{.tag .neutra} | controle | não |
+| [Entropia]{.tag .entropia} | mínima entropia posterior esperada | não |
+
+::: legenda
+Em todos os critérios, θ é estimado por EAP com priori N(0, 1). Dessa forma, as diferenças vêm apenas da seleção dos itens.
 :::
 
 # Desenho do estudo
 
-Simulação *post-hoc* e simulação com θ conhecido
+Respostas reais e respostas simuladas
 
 ## Quatro cenários
 
 | Cenário | Respostas | θ de referência | n |
 |:--|:--|:--|--:|
-| **A1** · post-hoc, aleatória | reais (ENEM 2023) | θ do teste completo | 10 000 |
-| **A2** · post-hoc, quartil superior | reais (ENEM 2023) | θ do teste completo | 5 000 |
-| **S1** · 3PL, θ empírico | geradas pelo 3PL | θ verdadeiro | 10 000 |
-| **S2** · 3PL, θ em grade (−2 a 4) | geradas pelo 3PL | θ verdadeiro | 6 500 |
+| A1: amostra aleatória | reais | θ do teste completo | 10 000 |
+| A2: quartil superior | reais | θ do teste completo | 5 000 |
+| S1: 3PL, θ empírico | geradas pelo 3PL | θ verdadeiro | 10 000 |
+| S2: 3PL, θ em grade de −2 a 4 | geradas pelo 3PL | θ verdadeiro | 6 500 |
 
-- **Post-hoc:** o CAT "revela" a resposta real que o examinado deu ao item escolhido.
-- **3PL:** sem desajuste do modelo e com θ verdadeiro conhecido.
-- **Parada:** PSD ≤ 0,3, com no máximo 43 itens; os critérios são comparados nos examinados que atingem o alvo **com todos eles**.
-- Sementes fixas e **as mesmas respostas para todos os critérios** (comparação pareada).
+- Nos cenários reais, cada item selecionado recebe a resposta dada no ENEM.
+- O teste para em PSD ≤ 0,3, com até 43 itens.
+- A comparação usa os participantes que atingem o alvo em todos os critérios, quase todos com θ ≥ 1.
 
-## Implementação verificada
-
-:::: {.columns}
-::: {.column width="55%"}
-- Laço do CAT e critérios escritos **à mão em R**, vetorizados na grade.
-- **222 testes automatizados**:
-  - EAP e PSD iguais aos do `mirt::fscores`;
-  - sequências de itens iguais às do `mirtCAT` (Fisher, LWI e MEPV);
-  - entropia e MEPV conferidos por integração numérica e por enumeração dos padrões de resposta.
-- O EAP final (k = 43) é **idêntico** em todos os critérios.
+::: legenda
+Na S1, θ é sorteado dos EAPs do teste completo da A1. Sementes fixas garantem as mesmas respostas para todos os critérios.
 :::
 
-::: {.column width="45%"}
-::: {.cartoes style="--n: 1"}
-::: cartao
-[≈ 0,2–0,7 ms]{.num .neutro}
+## Validação da implementação
 
-[por escolha de item com a entropia, contra 0,05–0,15 ms com o Fisher: 4 a 10 vezes mais caro, mas irrelevante na prática]{.rot}
+O laço do CAT e os critérios foram implementados em R e conferidos de quatro formas.
+
+::: {.numeros .grandes style="--n: 2"}
+::: numero
+[234]{.num}
+[testes automatizados, todos aprovados]{.rot}
 :::
 
-::: cartao
-[≈ 11 min]{.num .neutro}
+::: numero
+[`mirt`]{.num}
+[EAP e PSD iguais aos do pacote, na mesma grade de quadratura]{.rot}
+:::
 
-[para simular 31,5 mil examinados com 7 critérios, em 8 threads]{.rot}
+::: numero
+[`mirtCAT`]{.num}
+[sequências de itens iguais às do pacote para Fisher, LWI e MEPV]{.rot}
+:::
+
+::: numero
+[10⁻⁴]{.num}
+[tolerância relativa ao comparar a entropia esperada e o MEPV com a integração numérica]{.rot}
 :::
 :::
+
+::: legenda
+Com os 43 itens aplicados, o EAP final é idêntico em todos os critérios.
 :::
-::::
 
 # Resultados
 
-Regra de parada: PSD ≤ 0,3
+Parada em PSD ≤ 0,3
 
-## A PSD cai mais rápido com a entropia
+## Quem atinge PSD ≤ 0,3
 
-![](figuras/psd_por_k.png){height="430px" fig-align="center"}
+![](figuras/psd_por_k.png){height="440px" fig-align="center"}
 
 ::: chave
-A partir do **3º item**, a curva da entropia fica abaixo das do Fisher, com mais nitidez no quartil superior. Nos **2 primeiros itens** o Fisher está à frente.
+Na amostra aleatória, só 28% chegam ao alvo. No quartil superior, são 98%. A curva da entropia fica à esquerda das outras, ou seja, atinge o alvo com menos itens.
 :::
 
-## Resultado principal: menos itens até PSD ≤ 0,3
+## Diferença pareada da PSD
+
+![](figuras/dif_pareada.png){height="440px" fig-align="center"}
+
+::: chave
+No quartil superior, a PSD da entropia é menor a partir do 3º item. Na amostra aleatória, o Fisher (EAP) e o MEPV têm PSD menor até cerca de 10 itens, com diferenças de milésimos.
+:::
+
+## Itens até PSD ≤ 0,3
 
 ![](figuras/itens_ate_alvo.png){height="420px" fig-align="center"}
 
 ::: chave
-Nos quatro cenários, a entropia é o critério que chega a PSD ≤ 0,3 com **menos itens**. Base: examinados que atingem o alvo com todos os critérios.
+Nos quatro cenários, a seleção pela entropia atinge o alvo com **menos itens**. Os participantes dessa comparação são os que atingem o alvo em todos os critérios, e 89 a 100% deles têm θ ≥ 1.
 :::
 
 ## Em números
 
-Itens economizados pela entropia até PSD ≤ 0,3, em média pareada nos mesmos examinados
-
-::: {.cartoes style="--n: 3"}
-::: cartao
-[−0,8 a −1,4]{.num}
-
-[itens em média contra o **Fisher (EAP)**, ou 5 a 8% menos]{.rot}
+::: {.numeros .grandes style="--n: 2"}
+::: numero
+[0,8 a 1,4 item]{.num}
+[a menos que o Fisher (EAP), ou 5 a 8% do teste]{.rot}
 :::
 
-::: cartao
-[−1,3 a −1,9]{.num}
-
-[itens em média contra o **Fisher (MLE)**, ou 7 a 10% menos]{.rot}
+::: numero
+[1,3 a 1,9 item]{.num}
+[a menos que o Fisher (MLE), ou 7 a 11% do teste]{.rot}
 :::
 
-::: cartao
-[4 de 4]{.num}
-
-[cenários em que a entropia é o critério com **menos itens**]{.rot}
-:::
+::: numero
+[56 a 77%]{.num}
+[dos participantes usam menos itens com a entropia do que com o Fisher (EAP)]{.rot}
 :::
 
-::: {.cartoes style="--n: 3"}
-::: cartao
-[56–77%]{.num .neutro}
-
-[dos examinados usam **menos** itens com a entropia do que com o Fisher (EAP)]{.rot}
-:::
-
-::: cartao
-[≈ 2 itens]{.num .neutro}
-
-[economizados para θ ≥ 2, onde a prova é mais informativa]{.rot}
-:::
-
-::: cartao
-[= precisão]{.num .neutro}
-
-[PSD e RMSE na parada iguais aos do Fisher, até a 3ª casa decimal]{.rot}
+::: numero
+[1,3 a 2 itens]{.num}
+[a menos que o Fisher (EAP) para θ ≥ 2]{.rot}
 :::
 :::
 
-## Examinado a examinado
+::: legenda
+Médias pareadas nos quatro cenários, entre os participantes que atingem PSD ≤ 0,3 em todos os critérios.
+:::
+
+## Participante a participante
 
 ![](figuras/economia_pareada.png){height="440px" fig-align="center"}
 
 ::: legenda
-Comparação pareada nos mesmos examinados. Contra o Fisher (EAP), a entropia usa menos itens em **56 a 77%** dos casos e mais itens em só **7 a 12%**.
+Em relação ao Fisher (EAP), a seleção pela entropia usa menos itens em 56 a 77% dos casos e mais itens em 7 a 13%.
 :::
 
-## O ganho cresce com θ
+## Economia por faixa de θ
 
-![](figuras/economia_faixa.png){height="420px" fig-align="center"}
+![](figuras/economia_faixa.png){height="400px" fig-align="center"}
 
 ::: chave
-Onde a prova informa bem (θ ≥ 2), a entropia economiza **cerca de 2 itens** por examinado em relação ao Fisher (EAP). As barras indicam o IC de 95%.
+A economia cresce com θ e chega a 1,3 a 2 itens para θ ≥ 2, a região em que a prova é mais informativa.
 :::
 
-## Contra todos os critérios
+::: legenda
+Barras de erro: IC de 95% da média pareada.
+:::
 
-Itens economizados pela entropia até PSD ≤ 0,3 (média pareada e IC 95%)
+## Todos os critérios {.centro}
 
-| Contra | A1 · post-hoc | A2 · quartil sup. | S1 · 3PL | S2 · 3PL grade |
+::: sobre
+Itens economizados pela entropia até PSD ≤ 0,3, com IC de 95%
+:::
+
+| Em relação a | A1 | A2 | S1 | S2 |
 |:--|--:|--:|--:|--:|
 | [Fisher (EAP)]{.tag .fisher} | 0,80 [0,73; 0,87] | 0,93 [0,88; 0,99] | 0,78 [0,71; 0,85] | 1,36 [1,31; 1,42] |
 | [Fisher (MLE)]{.tag .mle} | 1,49 [1,41; 1,58] | 1,54 [1,48; 1,61] | 1,27 [1,17; 1,36] | 1,89 [1,81; 1,96] |
@@ -351,85 +390,158 @@ Itens economizados pela entropia até PSD ≤ 0,3 (média pareada e IC 95%)
 | [Aleatório]{.tag .neutra} | 12,6 [12,4; 12,8] | 12,4 [12,3; 12,6] | 12,5 [12,3; 12,8] | 11,2 [11,0; 11,4] |
 
 ::: legenda
-Todos os intervalos ficam acima de zero. Base: examinados que atingem PSD ≤ 0,3 com todos os critérios (2,3 mil a 4,9 mil por cenário).
+Todos os intervalos ficam acima de zero. Cada cenário tem de 2,3 mil a 4,9 mil participantes na comparação.
 :::
 
-## Mesma precisão na parada
-
-A economia de itens **não custa precisão**:
+## Precisão na parada {.centro}
 
 | Cenário | Critério | Itens | PSD na parada | RMSE |
 |:--|:--|--:|--:|--:|
-| A1 · post-hoc | [Entropia]{.tag .entropia} | **15,9** | 0,293 | 0,166 |
+| A1 | [Entropia]{.tag .entropia} | 15,9 | 0,293 | 0,166 |
 | | [Fisher (EAP)]{.tag .fisher} | 16,7 | 0,293 | 0,167 |
-| A2 · quartil superior | [Entropia]{.tag .entropia} | **15,1** | 0,293 | 0,168 |
+| A2 | [Entropia]{.tag .entropia} | 15,1 | 0,293 | 0,168 |
 | | [Fisher (EAP)]{.tag .fisher} | 16,1 | 0,293 | 0,168 |
-| S2 · 3PL em grade | [Entropia]{.tag .entropia} | **16,1** | 0,294 | 0,385 |
+| S2 | [Entropia]{.tag .entropia} | 16,1 | 0,294 | 0,385 |
 | | [Fisher (EAP)]{.tag .fisher} | 17,5 | 0,293 | 0,385 |
 
+::: chave
+A economia de itens mantém a precisão: a PSD e o RMSE na parada ficam praticamente iguais.
+:::
+
 ::: legenda
-O RMSE é calculado contra o θ do teste completo (post-hoc) ou contra o θ verdadeiro (3PL). Na S2, ele inclui o encolhimento do EAP para θ extremos, comum a todos os critérios.
+RMSE calculado em relação ao θ do teste completo (A1 e A2) ou ao θ verdadeiro (S2). O Fisher (MLE) tem RMSE um pouco menor (0,160 na A1), com 1,3 a 1,9 item a mais.
+:::
+
+## O teste em bits {.centro}
+
+::: sobre
+Para uma posteriori normal, ir de PSD = 1 (priori) a PSD = 0,3 reduz a entropia em $\log_2(1/0{,}3) \approx 1{,}74$ bit
+:::
+
+| Critério | Itens até o alvo | Entropia reduzida | Bits por item |
+|:--|--:|--:|--:|
+| [Entropia]{.tag .entropia} | 15,9 | 1,79 bit | 0,113 |
+| [Fisher (EAP)]{.tag .fisher} | 16,7 | 1,79 bit | 0,107 |
+| [Fisher (MLE)]{.tag .mle} | 17,4 | 1,80 bit | 0,103 |
+
+::: chave
+Uma resposta certo/errado carrega no máximo 1 bit, mas cada item rende em média cerca de 0,11 bit. Como todos os critérios param com a mesma incerteza, usar menos itens equivale a extrair mais bits por item: cerca de 6% a mais com a entropia do que com o Fisher (EAP).
+:::
+
+::: legenda
+Amostra aleatória (A1), participantes que atingem PSD ≤ 0,3 em todos os critérios. Nos quatro cenários, a entropia rende de 0,110 a 0,119 bit por item, e o Fisher (EAP) de 0,102 a 0,112. O item fica longe de 1 bit por causa do acerto casual ($c_j$) e de respostas fáceis de prever.
+:::
+
+::: notes
+Entropia calculada na grade de 201 pontos. A diferença entre duas entropias na grade é igual à diferença entre as entropias diferenciais, então 1,79 bit é comparável ao valor teórico de 1,74 bit (ou 1,77 bit para a PSD média na parada, 0,293). Os bits por item são a mesma economia de itens escrita em outra unidade, não uma evidência independente.
+:::
+
+# Outros cadernos
+
+Ciências da Natureza, Ciências Humanas e Linguagens
+
+## Quatro bancos {.centro}
+
+| Área | Itens | *b* mediano | Pico de informação | θ mediano | Atingem PSD ≤ 0,3 |
+|:--|--:|--:|--:|--:|--:|
+| Matemática | 43 | 1,83 | θ = 1,80 | 0,18 | 28% |
+| Ciências da Natureza | 45 | 1,59 | θ = 1,65 | −0,07 | 20% |
+| Ciências Humanas | 45 | 0,67 | θ = 0,80 | 0,24 | 71% |
+| Linguagens (inglês) | 45 | 0,60 | θ = 0,55 | 0,37 | 82% |
+
+::: chave
+Ciências da Natureza é difícil como Matemática. Em Ciências Humanas e Linguagens, a informação fica perto dos participantes.
+:::
+
+::: legenda
+Mesma simulação e mesmos quatro cenários de Matemática. Em Linguagens, só a prova de inglês (1,62 milhão de participantes), com 40 itens comuns e 5 de inglês. Nas quatro áreas, o EAP do teste completo reproduz a nota oficial com r ≥ 0,99999. θ mediano e proporção que atinge o alvo com a entropia na amostra aleatória (A1).
+:::
+
+## Informação e participantes
+
+![](figuras/areas_informacao.png){height="470px" fig-align="center"}
+
+::: legenda
+Acima, a informação de Fisher do teste. Abaixo, a distribuição do θ do teste completo na amostra aleatória (A1).
+:::
+
+## Quem atinge PSD ≤ 0,3
+
+![](figuras/areas_psd_por_k.png){height="420px" fig-align="center"}
+
+::: chave
+Só 28% em Matemática e 20% em Ciências da Natureza chegam ao alvo. Em Ciências Humanas e Linguagens, são 71% e 82%. A economia do próximo slide é o deslocamento horizontal entre essas curvas, de no máximo 2 itens.
+:::
+
+## Itens até PSD ≤ 0,3
+
+![](figuras/areas_itens_ate_alvo.png){height="460px" fig-align="center"}
+
+::: chave
+Contra o Fisher (MLE), a seleção pela entropia usa menos itens em todas as áreas. Contra o Fisher (EAP), a economia de Matemática praticamente desaparece nas outras áreas.
+:::
+
+## Todas as áreas {.centro .compacta}
+
+::: sobre
+Itens economizados pela entropia até PSD ≤ 0,3, com IC de 95%
+:::
+
+| Área | Em relação a | A1 | A2 | S1 | S2 |
+|:--|:--|--:|--:|--:|--:|
+| Matemática | [Fisher (EAP)]{.tag .fisher} | 0,80 [0,73; 0,87] | 0,93 [0,88; 0,99] | 0,78 [0,71; 0,85] | 1,36 [1,31; 1,42] |
+| | [Fisher (MLE)]{.tag .mle} | 1,49 [1,41; 1,58] | 1,54 [1,48; 1,61] | 1,27 [1,17; 1,36] | 1,89 [1,81; 1,96] |
+| C. da Natureza | [Fisher (EAP)]{.tag .fisher} | 0,18 [0,06; 0,31] | 0,02 [−0,05; 0,10] | 0,05 [−0,07; 0,18] | 0,16 [0,09; 0,23] |
+| | [Fisher (MLE)]{.tag .mle} | 1,25 [1,12; 1,38] | 1,17 [1,08; 1,26] | 1,27 [1,13; 1,42] | 0,61 [0,51; 0,71] |
+| C. Humanas | [Fisher (EAP)]{.tag .fisher} | −0,07 [−0,12; −0,02] | 0,02 [−0,03; 0,07] | −0,13 [−0,18; −0,07] | −0,11 [−0,21; −0,01] |
+| | [Fisher (MLE)]{.tag .mle} | 0,55 [0,48; 0,61] | 0,34 [0,27; 0,41] | 0,51 [0,45; 0,58] | 0,35 [0,21; 0,50] |
+| Linguagens | [Fisher (EAP)]{.tag .fisher} | 0,12 [0,08; 0,15] | 0,16 [0,12; 0,21] | 0,14 [0,11; 0,18] | 0,22 [0,15; 0,29] |
+| | [Fisher (MLE)]{.tag .mle} | 0,41 [0,37; 0,46] | 0,40 [0,34; 0,45] | 0,45 [0,41; 0,50] | 0,53 [0,45; 0,61] |
+
+::: legenda
+Negativo: menos itens com o Fisher (EAP). Ciências da Natureza também tem a informação longe dos participantes e tem economia pequena, então essa distância sozinha não explica o ganho em Matemática. De 1,6 mil a 8,1 mil participantes por célula.
 :::
 
 # Discussão
 
 ## Limites
 
-- **A prova é difícil.** Para θ < 0 nenhum critério resolve, porque o banco não tem itens informativos nessa região. Só 28% da amostra aleatória chega à PSD de 0,3.
-- **O ganho é modesto em termos absolutos:** cerca de 1 item, ou 5 a 8% do teste até a parada.
-- **Nos 2 primeiros itens a entropia perde** para o Fisher, por escolher um primeiro item mais "ousado".
-- **Não há controle de exposição.** Todos os critérios adaptativos começam pelo mesmo item para todos.
-- **A regra de parada importa.** Uma regra que para quando a PSD deixa de cair penaliza a entropia para θ muito alto: ela sobe rápido para a borda do banco, onde a posteriori se desloca sem estreitar.
+- A prova é difícil, e para θ < 0 o banco tem poucos itens informativos.
+- Na população inteira, os critérios praticamente empatam, e o ganho se concentra em θ ≥ 1.
+- A PSD é a quantidade minimizada pelo MEPV, enquanto a entropia minimiza a incerteza em bits.
+- Sem controle de exposição, cada critério começa pelo mesmo item para todos.
+- Uma regra que encerra o teste quando a PSD deixa de cair desfavorece a entropia para θ muito alto.
+- A economia sobre o Fisher (EAP) aparece em Matemática. Nas outras áreas ela fica entre −0,13 e 0,22 item.
 
 ## Conclusões
 
-1. Com a regra de parada **PSD ≤ 0,3**, a entropia a posteriori esperada atinge a precisão-alvo com **menos itens que todos os critérios comparados**, nos quatro cenários.
-2. A economia é de **0,8 a 1,4 item** em relação ao Fisher (EAP) e chega a **cerca de 2 itens** para θ alto, **sem perda de precisão**.
-3. O resultado se repete com respostas **reais** e com respostas **simuladas pelo 3PL**, então não é um artefato do desajuste do modelo.
-4. O custo computacional é maior, mas fica abaixo de 1 ms por escolha.
-
-## Próximos passos
-
-- **Controle de exposição** (Sympson–Hetter, randomesque) combinado com a entropia.
-- **Primeiro item comum** a todos os critérios, para isolar o efeito a partir do 2º item.
-- **Regras de parada prospectivas**, que usam a redução prevista da PSD (Choi et al., 2011).
-- **Seleção com mais de um passo à frente** (*lookahead*).
-- Repetir o estudo nas outras áreas do ENEM (CN, CH, LC), que têm bancos com outra distribuição de dificuldade.
-
-## Reprodutibilidade
-
 :::: {.columns}
-::: {.column width="55%"}
-```fish
-nix develop                       # R, Quarto e pacotes
-Rscript -e 'testthat::test_dir("tests/testthat")'
-Rscript scripts/00_validar_dados.R
-Rscript scripts/01_validar_escala.R
-Rscript scripts/02_simular.R      # ~11 min
-Rscript scripts/03_analise.R
-Rscript scripts/04_figuras_apresentacao.R
-quarto render apresentacao/apresentacao.qmd
-```
+::: {.column width="60%"}
+- Minimizar a entropia a posteriori esperada equivale a maximizar a **informação mútua** entre θ e a próxima resposta.
+- Com parada em PSD ≤ 0,3, a seleção pela entropia usa 0,8 a 1,4 item a menos que o Fisher (EAP), com a mesma precisão.
+- O ganho se concentra em θ alto e se repete com respostas reais e simuladas.
+- Nas outras áreas do ENEM 2023, a seleção pela entropia usa 0,3 a 1,3 item a menos que o Fisher (MLE) e fica a menos de 0,25 item do Fisher (EAP).
+- O custo computacional fica abaixo de 1 ms por item selecionado.
 :::
 
-::: {.column width="45%"}
-::: referencias
-**Referências**
+::: {.column width="36%" .proximos}
+### Próximos passos
 
-- Tabak, D. et al. (2023). Teste Adaptativo Multiestágio para o ENEM. *Revista Brasileira de Informática na Educação*, 31.
-- Chang, H.-H.; Ying, Z. (1996). A global information approach to computerized adaptive testing. *Applied Psychological Measurement*, 20(3).
-- Veerkamp, W. J. J.; Berger, M. P. F. (1997). Some new item selection criteria for adaptive testing. *Journal of Educational and Behavioral Statistics*, 22(2).
-- Choi, S. W.; Grady, M. W.; Dodd, B. G. (2011). A new stopping rule for computerized adaptive testing. *Educational and Psychological Measurement*, 71(1).
-- Chalmers, R. P. (2016). Generating adaptive and non-adaptive test interfaces for multidimensional item response theory applications. *Journal of Statistical Software*, 71(5).
-- INEP (2024). Microdados do ENEM 2023.
-:::
+- Combinar a entropia com controle de exposição.
+- Selecionar itens com mais de um passo à frente.
+- Entender por que o ganho sobre o Fisher (EAP) se concentra em Matemática.
 :::
 ::::
 
-## Obrigado {.encerramento .center}
+## Referências {.referencias}
 
-::: pergunta
-Escolher itens olhando a posteriori inteira economiza cerca de um item por examinado, sem perder precisão.
-:::
+- Tabak, D. et al. (2023). Teste adaptativo multiestágio para o ENEM. *Revista Brasileira de Informática na Educação*, 31.
+- Chang, H.-H.; Ying, Z. (1996). A global information approach to computerized adaptive testing. *Applied Psychological Measurement*, 20(3).
+- Veerkamp, W. J. J.; Berger, M. P. F. (1997). Some new item selection criteria for adaptive testing. *Journal of Educational and Behavioral Statistics*, 22(2).
+- Chalmers, R. P. (2016). Generating adaptive and non-adaptive test interfaces for multidimensional item response theory applications. *Journal of Statistical Software*, 71(5).
+- Cover, T. M.; Thomas, J. A. (2006). *Elements of Information Theory*. 2ª ed. Wiley.
+- INEP (2024). Microdados do ENEM 2023.
 
-[Perguntas?]{.pequeno}
+## Obrigado {.encerramento}
+
+Perguntas?

@@ -1,0 +1,508 @@
+---
+title: "Guia de preparação para a apresentação"
+subtitle: "Entropia a posteriori na seleção de itens de testes adaptativos (ENEM 2023)"
+lang: pt-BR
+format:
+  typst:
+    papersize: a4
+    margin:
+      x: 2.2cm
+      y: 2.2cm
+    mainfont: "Fira Sans"
+    fontsize: 10.5pt
+    section-numbering: "1."
+---
+
+```{=typst}
+#align(center, block(text(size: 9pt, fill: rgb("#545b66"))[
+  #set par(justify: false)
+  Caio Mendes de Almeida (15444560) · Eduardo Yukio Garrafa Ishihara (15449012) \
+  Gabriel Sanches (15453827) · Gustavo Silva Garone (15458155) · Ian Barquette Loures (15459667) \
+  João Victor Gonçalves de Sousa (15463912) · Kadu Barrille (15466342)
+]))
+#v(0.6em)
+#outline(title: "Conteúdo", depth: 1)
+```
+
+# Como usar este guia
+
+Este guia acompanha os slides na mesma ordem. Ele foi escrito para quem **não** participou da implementação e precisa entender o trabalho bem o bastante para apresentá-lo e responder perguntas.
+
+Sugestão de leitura:
+
+1. Leia a **história em um minuto** (seção 2) até conseguir contá-la sem olhar.
+2. Leia os **conceitos** (seção 3). Cada um tem uma analogia e a definição técnica.
+3. Siga o **roteiro dos slides** (seções 4 a 9) com os slides abertos ao lado.
+4. Decore a **tabela de números** (seção 10).
+5. Treine as **perguntas prováveis** (seção 11) em voz alta, respondendo sem consultar o guia.
+
+::: {.callout-tip}
+## Convenção deste guia
+Os quadros verdes trazem **o que dizer** no slide. Os quadros amarelos trazem **cuidados**, ou seja, frases que parecem certas mas estão erradas ou são exageradas.
+:::
+
+# A história em um minuto
+
+Se alguém perguntar "do que é o trabalho de vocês?", a resposta é esta:
+
+::: {.callout-note}
+## A história
+Num **teste adaptativo**, o computador escolhe a próxima questão com base nas respostas anteriores. A regra clássica escolhe a questão que dá mais **informação de Fisher** num único ponto, a melhor estimativa atual da habilidade do aluno. Nós testamos outra regra, a **entropia a posteriori esperada**, que olha para toda a incerteza sobre a habilidade e não só para um ponto.
+
+Usamos as respostas reais de Matemática do **ENEM 2023** e simulamos o teste adaptativo, parando quando a precisão chega a um **desvio padrão a posteriori de 0,3**.
+
+**Resultado:** em Matemática, a entropia chega à mesma precisão com **cerca de 1 questão a menos** que a regra de Fisher (0,8 a 1,4 item, ou 5 a 8% do teste), sem perder exatidão. O ganho aparece nos alunos de habilidade alta, que são os únicos que a prova consegue medir com essa precisão. Nas outras três áreas do ENEM, a entropia continua melhor que uma das versões de Fisher (a que usa o MLE), mas empata com a outra (a que usa o EAP).
+:::
+
+# Conceitos, do zero
+
+## Teoria de Resposta ao Item (TRI)
+
+**Analogia.** Pense numa balança que mede uma coisa invisível, a habilidade do aluno. Cada questão é um "peso de teste": ela é mais útil para medir alunos cuja habilidade está perto da sua dificuldade.
+
+**Técnico.** Cada aluno tem uma habilidade **θ** (lê-se "teta"). Na escala usada, θ = 0 é a média e θ = 1 é um desvio padrão acima. A probabilidade de acertar a questão *j* é dada pelo **modelo de 3 parâmetros (3PL)**:
+
+$$P_j(\theta) = c_j + \frac{1 - c_j}{1 + e^{-a_j(\theta - b_j)}}$$
+
+| Parâmetro | Nome | O que significa, em palavras |
+|:--|:--|:--|
+| $b_j$ | dificuldade | o θ em que a questão "muda de difícil para fácil" |
+| $a_j$ | discriminação | quão bem a questão separa quem sabe de quem não sabe (quanto maior, mais "íngreme") |
+| $c_j$ | acerto casual | chance de acertar no chute, mesmo sem saber nada |
+
+O INEP **publica** esses parâmetros para o ENEM. Nós não estimamos nada, usamos os oficiais.
+
+## Priori, posteriori e EAP
+
+**Analogia.** Antes do teste, não sabemos nada sobre o aluno, então achamos que ele é "provavelmente mediano". Essa é a **priori**. A cada resposta, atualizamos essa crença. A crença atualizada é a **posteriori**.
+
+**Técnico.**
+
+- **Priori:** N(0, 1), uma normal centrada em 0 com desvio padrão 1.
+- **Posteriori:** π(θ | respostas). É uma distribuição. Mostra onde θ provavelmente está.
+- **EAP** (*expected a posteriori*): a média da posteriori. É a **estimativa** de θ. É o que o INEP usa para dar a nota.
+- **PSD** (*posterior standard deviation*): o desvio padrão da posteriori. Mede **quanta incerteza resta**. É o "erro padrão" da estimativa.
+
+::: {.callout-important}
+## A ideia central
+O teste adaptativo quer **estreitar a posteriori** o mais rápido possível. Quanto mais estreita, menor a PSD e mais precisa a nota.
+:::
+
+## MLE
+
+O **MLE** (estimador de máxima verossimilhança) é outra forma de estimar θ: o valor que torna as respostas observadas mais prováveis, sem usar priori. Ele tem um problema no começo do teste: se o aluno acertou tudo (ou errou tudo), o MLE vai para +∞ (ou −∞). Nesses casos, nossa implementação usa o EAP até as respostas ficarem mistas. Mesmo depois disso, com poucas respostas, o MLE oscila muito.
+
+## Teste adaptativo (CAT)
+
+O CAT (*computerized adaptive testing*) é um ciclo de quatro passos:
+
+1. **Resposta:** o aluno responde a uma questão.
+2. **Atualização:** recalcula-se a posteriori.
+3. **Seleção:** um **critério** escolhe a próxima questão. *É aqui que está o nosso trabalho.*
+4. **Parada:** se a PSD chegou a 0,3 ou menos, o teste acaba. Senão, volta ao passo 1.
+
+## Informação de Fisher
+
+**Analogia.** Imagine que você precisa medir a altura de alguém e só pode olhar para **um ponto** da régua: o seu melhor palpite. A informação de Fisher pergunta "qual questão é mais sensível **exatamente nesse ponto**?".
+
+**Técnico.** Escolhe-se a questão com maior $I_j(\hat\theta)$, onde $\hat\theta$ é a estimativa atual (EAP ou MLE). A informação é alta quando a questão tem discriminação alta e dificuldade perto de $\hat\theta$.
+
+**Fraqueza.** No começo do teste, $\hat\theta$ é muito incerto. Otimizar para um ponto que pode estar errado desperdiça questões.
+
+## Entropia e entropia esperada
+
+**Analogia.** A entropia mede **quanta dúvida** existe, em **bits**. Um bit é a dúvida de um cara ou coroa. Se θ pudesse estar em qualquer lugar entre −3 e 3, a dúvida é grande. Se a posteriori está concentrada em torno de 1,5, a dúvida é pequena.
+
+**Técnico.** Para cada questão candidata, olhamos as duas respostas possíveis:
+
+- Se o aluno **acertar**, a posteriori fica de um jeito. Calculamos a entropia dela.
+- Se **errar**, fica de outro jeito. Calculamos a entropia dela também.
+- Fazemos a **média ponderada** pelas probabilidades de acerto e erro (previstas pela posteriori atual).
+
+Essa média é a **entropia esperada**. Escolhemos a questão que a **minimiza**, ou seja, a que deve deixar menos dúvida depois de respondida.
+
+A diferença para Fisher: a entropia usa **a posteriori inteira**, não só um ponto.
+
+## Informação mútua (a mesma coisa vista de outro jeito)
+
+Minimizar a entropia esperada é **exatamente o mesmo** que maximizar a **informação mútua** entre θ e a próxima resposta. Uma questão tem informação mútua alta quando:
+
+1. **é difícil prever a resposta** (chance perto de 50% de acerto), e
+2. **a resposta tem pouco ruído** quando se conhece θ (discriminação alta, chute baixo).
+
+A informação mútua de uma questão certo/errado é no máximo **1 bit**.
+
+::: {.callout-note}
+## Por que os dois critérios às vezes coincidem
+Quando a posteriori está estreita (fim do teste), a informação mútua é aproximadamente $\tfrac12 \log_2(1 + \sigma^2 I_j(\hat\theta))$. Essa expressão cresce junto com a informação de Fisher, então os dois critérios escolhem a mesma questão. **Eles só divergem no começo do teste**, quando a posteriori é larga. É lá que a entropia ganha.
+:::
+
+## Os outros critérios (comparados, mas não o foco)
+
+| Critério | Em uma frase |
+|:--|:--|
+| **Fisher (EAP)** | Fisher no ponto EAP. É o principal concorrente. |
+| **Fisher (MLE)** | Fisher no ponto MLE. É a versão mais clássica da literatura. |
+| **KL global** | mede a diferença entre distribuições de resposta numa faixa em torno de $\hat\theta$ (Chang e Ying, 1996). |
+| **MEPV** | escolhe a questão que minimiza a **variância** posterior esperada. Parecido com a entropia, mas mede dúvida em variância e não em bits. |
+| **LWI** | informação de Fisher ponderada pela verossimilhança (Veerkamp e Berger, 1997). |
+| **Aleatório** | sorteia a questão. Serve de controle, como "pior caso razoável". |
+
+**Em todos eles θ é estimado pelo EAP.** Assim, qualquer diferença vem **só da escolha das questões**.
+
+# Roteiro: abertura e dados (slides 1 a 8)
+
+## Slides 1 a 4: motivação e pergunta
+
+::: {.callout-tip}
+## O que dizer
+"Num teste adaptativo, cada questão é escolhida com base nas anteriores. A regra clássica usa a informação de Fisher num ponto. Nós perguntamos: a entropia a posteriori, que olha a distribuição inteira, chega à precisão desejada com menos questões?"
+:::
+
+**Por que PSD ≤ 0,3?** Duas razões, ambas no slide 4:
+
+- **Confiabilidade:** com θ na escala N(0, 1), a confiabilidade é $1 - \text{PSD}^2 = 1 - 0{,}09 = 0{,}91$. Valores acima de 0,9 são considerados altos.
+- **Literatura:** é o critério de parada padrão do pacote mirtCAT (Chalmers, 2016), referência para CAT em R.
+
+## Slide 6: o banco de itens
+
+- Prova de Matemática do ENEM 2023, **4 cadernos** (as cores da prova), **2,68 milhões** de participantes.
+- **43 questões válidas**: 2 das 45 foram anuladas pelo INEP.
+- Parâmetros publicados pelo INEP, **sem recalibrar**.
+
+## Slide 7: validação da escala
+
+![](figuras/validacao_nota.png){width=55%}
+
+**Como ler.** Cada ponto é um aluno. No eixo horizontal, o θ que nós calculamos com as 43 questões. No vertical, a nota oficial do INEP. A linha é perfeita.
+
+::: {.callout-tip}
+## O que dizer
+"Nosso cálculo reproduz a nota oficial com correlação de 0,999999. Isso confirma que usamos exatamente o mesmo modelo do INEP. A nota é 500 + 129,6 × θ."
+:::
+
+## Slide 8: uma prova difícil
+
+![](figuras/informacao_teste.png){width=60%}
+
+**Como ler.** Em cima, onde a prova "mede bem" (informação de Fisher do teste). Embaixo, onde os alunos estão. Os dois picos **não coincidem**: a prova mede bem em θ entre 1 e 3, mas a maioria dos alunos está abaixo de 1.
+
+::: {.callout-tip}
+## O que dizer
+"A prova é difícil para a maioria. Para alunos com θ abaixo de 0, a PSD fica em torno de 0,63 mesmo com as 43 questões. Por isso, só 28% da amostra aleatória chega a PSD ≤ 0,3. Os resultados de economia valem para esse grupo."
+:::
+
+**Este é o fato mais importante para entender todo o resto.** Muitas perguntas da banca se resolvem lembrando dele.
+
+# Roteiro: critérios (slides 9 a 14)
+
+## Slides 10 e 11: Fisher, entropia e informação mútua
+
+Não leia as fórmulas. Explique a ideia:
+
+::: {.callout-tip}
+## O que dizer
+"Fisher olha a curvatura da verossimilhança num ponto. A entropia calcula, para cada questão, como ficaria a posteriori se o aluno acertasse e se errasse, e faz a média. Minimizar essa entropia esperada é o mesmo que maximizar a informação mútua entre θ e a resposta. Quando a posteriori é estreita, os dois critérios quase coincidem. A diferença está no começo do teste."
+:::
+
+## Slide 12: as duas respostas possíveis
+
+![](figuras/duas_posterioris.png){width=80%}
+
+**Como ler.** Os dois painéis mostram a **primeira questão** escolhida por cada critério. A área cinza é a priori. As curvas preta e azul são a posteriori depois de errar e depois de acertar.
+
+- **Fisher** escolhe uma questão com a = 1,55 e b = −0,29. Chance de acerto: 65%. As duas posterioris ficam parecidas.
+- **Entropia** escolhe uma questão com a = 3,00 e b = 0,86. Chance de acerto: 40%. As duas posterioris ficam **bem separadas**: a resposta ensina mais.
+
+::: {.callout-tip}
+## O que dizer
+"Já no primeiro item os critérios discordam. A entropia prefere uma questão mais discriminativa e mais equilibrada, 40% contra 60%, que separa melhor os dois cenários."
+:::
+
+## Slide 13: a posteriori ao longo do teste
+
+![](figuras/posteriori_evolucao.png){width=65%}
+
+Um aluno do quartil superior (θ ≈ 1,7). Cada curva é a posteriori depois de 0, 1, 2, 4, 8 e 15 questões. Ela **anda** até o lugar certo e **estreita**. Com 15 questões, a PSD já está abaixo de 0,3 e o teste para.
+
+## Slide 14: critérios comparados
+
+Ver a tabela da seção 3. Frase-chave: **"θ é sempre estimado pelo EAP, então a diferença vem só da seleção."**
+
+# Roteiro: desenho e validação (slides 15 a 17)
+
+## Slide 16: os quatro cenários
+
+| Cenário | O que é | Por quê |
+|:--|:--|:--|
+| **A1** | 10 mil alunos sorteados, respostas reais | representa a população |
+| **A2** | 5 mil alunos do quartil superior, respostas reais | onde a prova mede bem (como no artigo de referência) |
+| **S1** | respostas **geradas** pelo modelo 3PL, θ dos alunos da A1 | testa se o resultado depende de as respostas reais "obedecerem" ao modelo |
+| **S2** | respostas geradas, θ numa grade de −2 a 4 | cobre toda a escala de forma uniforme |
+
+**Simulação post-hoc (A1 e A2).** O aluno já fez a prova inteira. Quando o CAT escolhe a questão 17, usamos a resposta real que ele deu à questão 17. Assim, todos os critérios recebem **exatamente as mesmas respostas** para as mesmas questões.
+
+**Por que só quem atinge o alvo entra na comparação?** Quem nunca chega a PSD ≤ 0,3 faz as 43 questões com **qualquer** critério. Para essas pessoas, a economia é zero por definição. Incluí-las só diluiria a média e esconderia onde está a diferença.
+
+## Slide 17: validação da implementação
+
+- **234 testes automatizados**, todos passando.
+- EAP e PSD **iguais aos do pacote mirt**.
+- Sequências de questões **iguais às do mirtCAT** para Fisher, LWI e MEPV.
+- Entropia esperada e MEPV conferidos por integração numérica com erro relativo de 10⁻⁴.
+
+::: {.callout-tip}
+## O que dizer
+"Antes de comparar, garantimos que a implementação estava certa, conferindo com os pacotes de referência."
+:::
+
+# Roteiro: resultados em Matemática (slides 18 a 27)
+
+## Slide 19: quem atinge PSD ≤ 0,3
+
+![](figuras/psd_por_k.png){width=80%}
+
+**Como ler.** No eixo horizontal, quantas questões já foram aplicadas. No vertical, a porcentagem de alunos que **já** chegaram à precisão desejada. Quanto **mais à esquerda** a curva, menos questões o critério precisa.
+
+- **A1:** a curva sobe até **28%** e para. Os outros 72% nunca chegam ao alvo.
+- **A2:** sobe até **98%**.
+- A curva **azul (entropia)** fica um pouco à esquerda das outras.
+
+::: {.callout-tip}
+## O que dizer
+"Na amostra aleatória, só 28% chegam ao alvo, porque a prova é difícil. No quartil superior, quase todos. A curva da entropia fica à esquerda, ou seja, chega antes."
+:::
+
+## Slide 20: diferença pareada da PSD
+
+![](figuras/dif_pareada.png){width=80%}
+
+**Como ler.** Para cada aluno e cada número de questões, calculamos "PSD do outro critério − PSD da entropia" e tiramos a média. **Acima de zero, a entropia está mais precisa.**
+
+- **A2:** a entropia fica melhor a partir da 3ª questão.
+- **A1:** no começo, Fisher (EAP) e MEPV ficam um pouco melhores, mas a diferença é de **milésimos**.
+
+::: {.callout-warning}
+## Cuidado
+Não diga "a entropia é sempre mais precisa". Na A1, nas primeiras 10 questões, ela é ligeiramente pior que o Fisher (EAP) em média. O ganho aparece no grupo que de fato chega ao alvo.
+:::
+
+## Slide 21: itens até PSD ≤ 0,3
+
+![](figuras/itens_ate_alvo.png){width=85%}
+
+**Como ler.** Média de questões até a parada, com intervalo de confiança. **Mais à esquerda é melhor.** A entropia (azul) está à esquerda nos quatro cenários. O aleatório (cerca de 28 questões) foi omitido do gráfico porque ficaria muito longe.
+
+## Slide 22: em números
+
+| Número | Significado |
+|:--|:--|
+| **0,8 a 1,4 questão** | a menos que o Fisher (EAP), ou 5 a 8% do teste |
+| **1,3 a 1,9 questão** | a menos que o Fisher (MLE), ou 7 a 11% do teste |
+| **56 a 77%** | dos alunos usam menos questões com a entropia do que com o Fisher (EAP) |
+| **1,3 a 2 questões** | a menos que o Fisher (EAP) para alunos com θ ≥ 2 |
+
+Os intervalos ("0,8 a 1,4") variam entre os **quatro cenários**, não são intervalos de confiança.
+
+## Slide 23: participante a participante
+
+![](figuras/economia_pareada.png){width=80%}
+
+**Como ler.** Para cada aluno, comparamos os dois critérios. Azul: a entropia usou menos questões. Cinza: empate. Laranja: Fisher usou menos. A entropia ganha na maioria dos casos (56 a 77% contra o Fisher (EAP)) e perde em 7 a 13%.
+
+## Slide 24: economia por faixa de θ
+
+![](figuras/economia_faixa.png){width=75%}
+
+**Como ler.** Questões economizadas contra o Fisher (EAP), separando os alunos pela habilidade. **Quanto maior θ, maior a economia**, chegando a 1,3 a 2 questões para θ ≥ 2. É a região em que a prova mede bem.
+
+## Slide 25: todos os critérios
+
+A tabela mostra a economia da entropia contra **cada** critério. Todos os intervalos estão acima de zero: em Matemática, a entropia vence todos. O mais próximo é o **KL global** (0,1 a 0,24 questão), que também olha uma faixa de θ e não um ponto. O aleatório precisa de cerca de 12 questões a mais.
+
+## Slide 26: precisão na parada
+
+| | Entropia | Fisher (EAP) |
+|:--|--:|--:|
+| Questões (A1) | 15,9 | 16,7 |
+| PSD na parada | 0,293 | 0,293 |
+| RMSE (A1) | 0,166 | 0,167 |
+
+::: {.callout-tip}
+## O que dizer
+"A economia não custa precisão: a PSD e o erro (RMSE) na parada são praticamente iguais. A entropia chega ao mesmo lugar com menos questões."
+:::
+
+**RMSE** é o erro médio entre o θ do teste adaptativo e o θ de referência (o do teste completo, ou o verdadeiro nas simulações).
+
+## Slide 27: o teste em bits
+
+Este é o slide que liga os resultados à **teoria da informação**. A ideia é medir o teste inteiro em bits.
+
+**O raciocínio, passo a passo:**
+
+1. A entropia de uma normal com desvio padrão σ é $\tfrac12\log_2(2\pi e\,\sigma^2)$. Logo, ir de σ = 1 (a priori) para σ = 0,3 reduz a entropia em $\log_2(1/0{,}3) \approx 1{,}74$ bit.
+2. Nos dados, a redução medida até a parada é **1,79 bit**, muito perto da conta teórica.
+3. Uma questão certo/errado é como um **canal binário**: carrega no máximo **1 bit**.
+4. A entropia leva 15,9 questões para reduzir 1,79 bit, ou seja, cerca de **0,11 bit por questão**. Cada questão rende só um nono do máximo.
+
+| Critério | Questões até o alvo | Bits por questão |
+|:--|--:|--:|
+| Entropia | 15,9 | 0,113 |
+| Fisher (EAP) | 16,7 | 0,107 |
+| Fisher (MLE) | 17,4 | 0,103 |
+
+**Por que tão longe de 1 bit?** Uma questão só daria 1 bit se a chance de acerto fosse 50% **e** a resposta fosse perfeitamente determinada pela habilidade. Na prática, o chute (parâmetro *c*) adiciona ruído e muitas questões têm resposta fácil de prever para aquele aluno.
+
+::: {.callout-tip}
+## O que dizer
+"Medindo em bits: chegar a PSD 0,3 exige reduzir cerca de 1,8 bit de incerteza. Uma questão certo/errado dá no máximo 1 bit, mas na prática cada uma rende cerca de 0,11 bit. Como todos os critérios param com a mesma incerteza, usar menos questões é o mesmo que extrair mais bits por questão. A entropia extrai cerca de 6% a mais que o Fisher (EAP)."
+:::
+
+::: {.callout-warning}
+## Cuidado
+Os bits por questão **não são uma evidência nova**. Como todos os critérios reduzem os mesmos 1,79 bit, os bits por questão são só 1,79 dividido pelo número de questões. É o mesmo resultado escrito na linguagem do curso. Se alguém perguntar, diga isso.
+:::
+
+# Roteiro: outras áreas (slides 28 a 33)
+
+## Slide 29: quatro bancos
+
+| Área | Dificuldade mediana (b) | Onde a prova mede melhor | θ mediano dos alunos | Atingem PSD ≤ 0,3 |
+|:--|--:|--:|--:|--:|
+| Matemática | 1,83 | θ = 1,80 | 0,18 | 28% |
+| Ciências da Natureza | 1,59 | θ = 1,65 | −0,07 | 20% |
+| Ciências Humanas | 0,67 | θ = 0,80 | 0,24 | 71% |
+| Linguagens (inglês) | 0,60 | θ = 0,55 | 0,37 | 82% |
+
+Matemática e Ciências da Natureza são **difíceis**: a prova mede bem longe de onde os alunos estão. Ciências Humanas e Linguagens são **bem ajustadas** aos alunos.
+
+Em Linguagens usamos só quem fez **inglês**, porque inglês e espanhol têm questões diferentes.
+
+## Slide 31: quem atinge PSD ≤ 0,3 por área
+
+![](figuras/areas_psd_por_k.png){width=95%}
+
+Mesma leitura do slide 19. As curvas dos três critérios em destaque quase coincidem. A economia é o pequeno deslocamento horizontal entre elas.
+
+## Slide 32: itens economizados por área
+
+![](figuras/areas_itens_ate_alvo.png){width=95%}
+
+**Como ler.** Cada ponto é a economia média da entropia. **À direita do zero, a entropia usa menos questões.** Linha de cima: contra o Fisher (EAP). Linha de baixo: contra o Fisher (MLE). Cada linha dentro de um painel é um cenário (A1, A2, S1, S2).
+
+::: {.callout-tip}
+## O que dizer
+"Contra o Fisher (MLE), a entropia economiza questões em todas as áreas. Contra o Fisher (EAP), a economia aparece em Matemática e quase some nas outras áreas: fica entre −0,13 e 0,22 questão."
+:::
+
+::: {.callout-warning}
+## Cuidado
+Não diga "a entropia é melhor que Fisher em todas as provas". Ela é melhor que o Fisher (MLE) em todas. Contra o Fisher (EAP), em Ciências Humanas ela é até levemente pior (−0,07 a −0,13 questão), embora a diferença seja muito pequena.
+:::
+
+**Por que só em Matemática?** **Não sabemos.** Uma hipótese seria "a prova é difícil", mas Ciências da Natureza também é difícil e não tem o ganho. Isso está nos próximos passos. É melhor admitir do que inventar uma explicação.
+
+# Roteiro: discussão (slides 34 a 36)
+
+## Limites (dizer com tranquilidade, é sinal de rigor)
+
+- A prova é difícil e mede mal alunos com θ < 0.
+- Na população inteira, os critérios praticamente empatam. O ganho está em θ ≥ 1.
+- A regra de parada usa a PSD, que é justamente o que o MEPV minimiza. Mesmo assim, a entropia vence o MEPV em Matemática.
+- Não há **controle de exposição**: todos os alunos começam pela mesma questão em cada critério. Num ENEM adaptativo de verdade, isso vazaria as questões.
+- Simulação post-hoc: na vida real, o aluno faria outra prova, mais curta, com outra ordem. As respostas poderiam mudar (cansaço, posição). Os cenários simulados (S1 e S2) ajudam a mostrar que o resultado não depende só disso.
+
+## Conclusões
+
+1. Minimizar a entropia esperada é o mesmo que maximizar a **informação mútua**.
+2. Em Matemática, a entropia usa **0,8 a 1,4 questão a menos** que o Fisher (EAP), com a mesma precisão.
+3. O ganho fica em **θ alto** e aparece tanto com respostas reais quanto simuladas.
+4. Nas outras áreas, a entropia economiza 0,3 a 1,3 questão contra o Fisher (MLE) e empata com o Fisher (EAP).
+5. O custo computacional é **menor que 1 ms** por questão escolhida.
+
+# Números para decorar
+
+| O quê | Valor |
+|:--|:--|
+| Participantes de Matemática | 2,68 milhões, 4 cadernos |
+| Questões válidas de Matemática | 43 de 45 |
+| Nota oficial | 500 + 129,6 × θ (correlação 0,999999) |
+| Alvo de parada | PSD ≤ 0,3, confiabilidade ≈ 0,91 |
+| Atingem o alvo (A1, Matemática) | 28% |
+| Atingem o alvo (A2, Matemática) | 98% |
+| Questões até o alvo (A1) | entropia 15,9, Fisher (EAP) 16,7 |
+| Economia vs Fisher (EAP) | 0,8 a 1,4 questão (5 a 8%) |
+| Economia vs Fisher (MLE) | 1,3 a 1,9 questão (7 a 11%) |
+| Economia para θ ≥ 2 | 1,3 a 2 questões |
+| Alunos com economia vs Fisher (EAP) | 56 a 77% |
+| PSD na parada | 0,293 nos dois critérios |
+| Testes automatizados | 234 |
+| Custo por questão | < 1 ms |
+| Entropia reduzida até o alvo | 1,79 bit (teoria: 1,74 bit) |
+| Bits por questão | entropia 0,113, Fisher (EAP) 0,107, máximo 1 |
+
+# Perguntas prováveis e respostas
+
+**"O que aqui é teoria da informação, e não só estatística bayesiana?"**
+Três coisas. Primeiro, o critério: minimizar a entropia esperada é maximizar a **informação mútua** entre θ e a próxima resposta. Segundo, cada questão é um **canal binário** com capacidade de no máximo 1 bit, e a informação mútua mede quanto dela a questão aproveita para aquele aluno. Terceiro, o teste inteiro pode ser medido em bits: chegar a PSD 0,3 exige cerca de 1,8 bit, e cada questão rende em média 0,11 bit (slide 27).
+
+**"Por que 0,3 e não outro valor?"**
+Porque corresponde a confiabilidade ≈ 0,91 e é o padrão do mirtCAT. Também recalculamos com alvos de 0,25 a 0,50. Contra o Fisher (MLE), a entropia continua economizando cerca de 1 a 1,5 questão em Matemática. Contra o Fisher (EAP), a economia diminui com alvos mais frouxos (0,34 questão com alvo 0,4). Mantivemos o 0,3 porque foi escolhido antes de ver os resultados.
+
+**"Uma questão a menos é relevante?"**
+São 5 a 8% do teste, sem perda de precisão e com custo computacional desprezível. Para alunos com θ ≥ 2, são até 2 questões. Numa prova com milhões de participantes, cada questão a menos representa muito tempo de prova economizado.
+
+**"Por que vocês descartaram os alunos que não atingem o alvo?"**
+Eles fazem todas as 43 questões com qualquer critério, então a diferença entre critérios é zero para eles por construção. Mostramos quantos são (72% na A1) justamente para deixar claro a quem o resultado se aplica.
+
+**"A diferença é estatisticamente significativa?"**
+Sim, em Matemática. A comparação é **pareada** (o mesmo aluno com os dois critérios) e todos os intervalos de confiança de 95% ficam acima de zero.
+
+**"Por que a entropia é melhor que Fisher?"**
+Fisher otimiza para um único ponto $\hat\theta$, que no começo do teste é muito incerto. A entropia considera toda a posteriori. No fim do teste, com a posteriori estreita, os dois coincidem. A vantagem vem das primeiras questões.
+
+**"Por que o Fisher (MLE) é pior que o Fisher (EAP)?"**
+No começo, o MLE não existe (acertou tudo ou errou tudo) ou oscila muito. Escolher questões para um ponto instável desperdiça questões.
+
+**"E o MEPV? Ele minimiza a variância, que é o que a regra de parada usa."**
+Exatamente por isso é um concorrente forte. Mesmo assim, a entropia usa 0,4 a 0,7 questão a menos em Matemática.
+
+**"Por que o artigo de referência faz um teste multiestágio e vocês um CAT item a item?"**
+O artigo de Tabak et al. (2023) foi a referência para os dados e a metodologia. O grupo decidiu estudar o critério de seleção, que faz mais sentido num CAT item a item, onde cada questão é escolhida individualmente.
+
+**"Por que entropia em bits?"**
+É a convenção da teoria da informação usada na disciplina. A base do logaritmo não muda qual questão é escolhida, só a escala dos números.
+
+**"A PSD pode aumentar durante o teste?"**
+Pode. Uma resposta inesperada (por exemplo, um aluno forte errando uma questão fácil) espalha a posteriori. Por isso definimos "atingir o alvo" como chegar a PSD ≤ 0,3 em algum ponto do teste, que é quando o teste pararia.
+
+**"E se o aluno respondesse diferente numa prova adaptativa de verdade?"**
+É uma limitação da simulação post-hoc. Os cenários S1 e S2, com respostas geradas pelo modelo, também mostram a economia, o que sugere que a conclusão não depende das particularidades das respostas reais.
+
+**"Por que Linguagens só com inglês?"**
+Inglês e espanhol têm 5 questões diferentes. Usar só inglês mantém um banco único de 45 questões.
+
+**"Por que o ganho só aparece em Matemática?"**
+Ainda não sabemos. Ciências da Natureza também é difícil e não tem o ganho, então a dificuldade sozinha não explica. Está nos próximos passos.
+
+# Glossário rápido
+
+| Termo | Significado |
+|:--|:--|
+| **θ** | habilidade do aluno, na escala em que 0 é a média |
+| **3PL** | modelo de TRI com dificuldade, discriminação e acerto casual |
+| **Priori** | crença sobre θ antes de qualquer resposta, aqui N(0, 1) |
+| **Posteriori** | crença sobre θ depois das respostas |
+| **EAP** | média da posteriori, a estimativa de θ |
+| **MLE** | estimativa de θ por máxima verossimilhança, sem priori |
+| **PSD** | desvio padrão da posteriori, a incerteza que resta |
+| **CAT** | teste adaptativo computadorizado, questão por questão |
+| **Informação de Fisher** | sensibilidade de uma questão num ponto de θ |
+| **Entropia** | quantidade de dúvida, em bits |
+| **Informação mútua** | quanto a resposta a uma questão reduz a dúvida sobre θ |
+| **Post-hoc** | simulação que usa as respostas reais da prova completa |
+| **Pareado** | comparação do mesmo aluno com dois critérios diferentes |
+| **RMSE** | erro médio entre o θ estimado e o θ de referência |
+| **Confiabilidade** | 1 − PSD², proporção da variação das notas que é "real" e não erro |
+| **A1, A2, S1, S2** | amostra aleatória, quartil superior, simulação com θ empírico, simulação com θ em grade |

@@ -24,16 +24,20 @@
             testthat
             # Gráficos
             ggplot2
+            ragg # PNG com a fonte da apresentação (Fira Sans)
+            systemfonts
           ];
         in
         {
           default = pkgs.mkShell {
+            FIRA_DIR = "${pkgs.fira}/share/fonts/truetype";
             packages = [
               (pkgs.rWrapper.override { packages = rPkgs; })
               (pkgs.radianWrapper.override { packages = rPkgs; })
               pkgs.duckdb # inspeção rápida dos .parquet
               pkgs.poppler-utils # pdftotext para ler docs/*.pdf
               pkgs.quarto # apresentação (apresentacao/)
+              pkgs.fira # Fira Sans, usada nas figuras (FIRA_DIR)
             ];
           };
         });

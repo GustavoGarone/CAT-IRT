@@ -72,3 +72,17 @@ test_that("sequências de itens concordam com o mirtCAT (MI, MLWI, MEPV plug-in)
     expect_gt(conc, 0.95)
   }
 })
+
+test_that("bancos das outras áreas: 45 itens alinhados e respostas sem NA", {
+  for (area in c("CN", "CH", "LC")) {
+    arq <- file.path(raiz, AREAS[[area]]$itens)
+    skip_if_not(file.exists(arq), paste(arq, "ausente"))
+    b <- carregar_itens(arq, area = area)
+    expect_equal(nrow(b$itens), 45)
+    expect_equal(nrow(b$mapa), 45 * 4)
+    d <- carregar_respostas(b$mapa, sel_aleatorio(500, seed = 1),
+                            arquivo = file.path(raiz, AREAS[[area]]$respostas), area = area)
+    expect_equal(dim(d$R), c(500, 45))
+    expect_true(all(d$R %in% 0:1))
+  }
+})

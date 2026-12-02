@@ -1,341 +1,269 @@
-/* ==========================================================================
-   CAT-IRT · estilo da apresentação (Quarto revealjs)
-   Acadêmico e leve: títulos com serifa, corpo sem serifa, fundo creme e um
-   único azul de destaque, que é a cor da entropia em todas as figuras.
-   ========================================================================== */
+/* Estilo da apresentação (Quarto revealjs).
+   Fundo branco, tinta ardósia e Fira Sans em tudo, inclusive nas figuras.
+   Cores das séries: entropia em azul, Fisher (EAP) em laranja, Fisher (MLE) em verde-água. */
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,500&display=swap");
+/* Fira Sans local (latin, latin-ext e grego), para o HTML e o PDF não dependerem da rede */
+@font-face { font-family: "Fira Sans"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("fontes/fira-400-italic-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: "Fira Sans"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("fontes/fira-400-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Fira Sans"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("fontes/fira-400-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("fontes/fira-400-normal-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("fontes/fira-400-normal-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("fontes/fira-400-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("fontes/fira-500-normal-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("fontes/fira-500-normal-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("fontes/fira-500-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("fontes/fira-600-normal-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("fontes/fira-600-normal-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Fira Sans"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("fontes/fira-600-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* Tokens ------------------------------------------------------------------ */
 
 :root {
-  --fundo: #fbfaf7;
-  --fundo-2: #f3f1ea;
-  --tinta: #1c1b19;
-  --tinta-2: #5f5d57;
-  --tinta-3: #8b8880;
-  --linha: #e7e4dc;
+  --papel: #ffffff;
+  --painel: #f4f6f8;
+  --tinta: #1a2230;
+  --tinta-2: #545b66;
+  --tinta-3: #8a909a;
+  --fio: #dfe3e8;
   --azul: #2a78d6;
-  --azul-escuro: #0d3f80;
-  --azul-claro: #e6effa;
+  --azul-escuro: #17508f;
+  --azul-claro: #eaf2fc;
+  --laranja: #eb6834;
+  --laranja-escuro: #a9431b;
+  --laranja-claro: #fdeee7;
   --verde: #1baf7a;
-  --amarelo: #eda100;
-  --cinza: #b9b6ad;
+  --verde-escuro: #0d7a54;
+  --verde-claro: #e3f6ee;
 
-  --serifa: "Source Serif 4", "Georgia", serif;
-  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
-  --mono: "JetBrains Mono", "Fira Code", monospace;
+  --fonte: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
 
-  /* variáveis do reveal.js */
-  --r-background-color: var(--fundo);
-  --r-main-font: var(--sans);
+  --r-background-color: var(--papel);
+  --r-main-font: var(--fonte);
   --r-main-font-size: 30px;
   --r-main-color: var(--tinta);
-  --r-heading-font: var(--serifa);
+  --r-heading-font: var(--fonte);
   --r-heading-color: var(--tinta);
   --r-heading-font-weight: 600;
   --r-heading-text-transform: none;
   --r-heading-letter-spacing: -0.01em;
-  --r-link-color: var(--azul);
-  --r-link-color-hover: var(--azul-escuro);
+  --r-link-color: var(--azul-escuro);
+  --r-link-color-hover: var(--azul);
   --r-selection-background-color: var(--azul-claro);
-  --r-code-font: var(--mono);
 }
 
-.reveal-viewport { background: var(--fundo); }
-
-.reveal { color: var(--tinta); font-family: var(--sans); }
+.reveal-viewport { background: var(--papel); }
+.reveal { color: var(--tinta); font-family: var(--fonte); font-variant-numeric: lining-nums; }
 .reveal .slides { text-align: left; }
-.reveal .slides section { line-height: 1.45; }
+.reveal .slides section { line-height: 1.4; }
 .reveal p, .reveal li { color: var(--tinta); }
 .reveal strong { font-weight: 600; color: var(--tinta); }
-.reveal em { color: var(--tinta-2); }
 
-/* -------------------------------------------------------------- títulos -- */
+/* Títulos ----------------------------------------------------------------- */
 
-.reveal h1, .reveal h2, .reveal h3 { font-family: var(--serifa); text-wrap: balance; }
+.reveal h1, .reveal h2, .reveal h3 { font-family: var(--fonte); text-wrap: balance; }
+.reveal h2 { font-size: 1.36em; font-weight: 600; line-height: 1.15; margin: 0 0 0.75em; }
+.reveal h3 { font-size: 0.9em; font-weight: 600; margin: 0 0 0.4em; }
 
-.reveal h2 {
-  font-size: 1.45em;
-  font-weight: 600;
-  margin-bottom: 0.7em;
-  padding-bottom: 0.28em;
-  position: relative;
-}
-.reveal h2::after {
-  content: "";
-  position: absolute;
-  left: 0; bottom: 0;
-  width: 2.2em; height: 3px;
-  border-radius: 2px;
-  background: var(--azul);
-}
-.reveal h3 { font-size: 1em; font-weight: 600; color: var(--tinta-2); margin-bottom: 0.4em; }
-
-/* --------------------------------------------------- slide de título -- */
-
-.reveal #title-slide { text-align: left; padding-left: 0.4em; }
+/* Slide de título: o título ocupa o espaço, os metadados ficam discretos */
+.reveal #title-slide { text-align: left; }
 .reveal #title-slide .title {
-  font-family: var(--serifa);
-  font-size: 2.05em;
-  font-weight: 600;
-  line-height: 1.12;
-  max-width: 19em;
-  margin-bottom: 0.3em;
-  color: var(--tinta);
+  font-size: 2.15em; font-weight: 600; line-height: 1.08; letter-spacing: -0.02em;
+  max-width: 17em; margin: 0 0 0.45em; color: var(--tinta);
 }
 .reveal #title-slide .subtitle {
-  font-family: var(--serifa);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1.05em;
-  color: var(--tinta-2);
-  margin-bottom: 1.6em;
+  font-size: 1em; font-weight: 400; color: var(--tinta-2); margin: 0 0 1.5em;
 }
-.reveal #title-slide .quarto-title-authors { justify-content: flex-start; margin: 0; padding: 0; }
+.reveal #title-slide .quarto-title-authors {
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); grid-template-columns: repeat(2, max-content); column-gap: 2.5em; row-gap: 0.15em;
+  justify-content: start; margin: 0 0 0.9em; padding: 0;
+}
 .reveal #title-slide .quarto-title-author,
 .reveal #title-slide .quarto-title-author-name { margin: 0; padding: 0; }
 .reveal #title-slide .quarto-title-author-name,
-.reveal #title-slide .date {
-  font-family: var(--sans);
-  font-size: 0.72em;
-  color: var(--tinta-2);
-}
-.reveal #title-slide::before {
-  content: "";
-  display: block;
-  width: 3.2em; height: 6px;
-  border-radius: 3px;
-  margin-bottom: 1.1em;
-  background: linear-gradient(90deg, var(--azul) 0 60%, var(--verde) 60% 80%, var(--amarelo) 80%);
-}
+.reveal #title-slide .date { font-size: 0.7em; color: var(--tinta-2); }
 
-/* ------------------------------------------------- slides de seção (#) -- */
-
-.reveal .slides section.level1.title-slide,
-.reveal .slides section.level1 { text-align: left; }
+/* Slides de seção: título grande, alinhado à esquerda, com uma linha de contexto */
 .reveal .slides section.level1 > h1 {
-  font-size: 2.2em;
-  font-weight: 600;
-  color: var(--tinta);
-  padding-left: 0.55em;
-  border-left: 8px solid var(--azul);
-  line-height: 1.1;
+  font-size: 2.6em; font-weight: 600; letter-spacing: -0.025em; line-height: 1.05;
+  color: var(--tinta); margin: 0;
 }
 .reveal .slides section.level1 > h1 + p {
-  padding-left: 1.05em;
-  margin-top: 0.6em;
-  color: var(--tinta-2);
-  font-family: var(--serifa);
-  font-style: italic;
-  font-size: 0.95em;
+  margin-top: 0.7em; padding-top: 0.6em; border-top: 2px solid var(--tinta);
+  max-width: 24em; color: var(--tinta-2); font-size: 0.95em;
 }
 
-/* --------------------------------------------------------------- listas -- */
+/* Texto corrido e listas -------------------------------------------------- */
 
-.reveal ul { list-style: none; margin-left: 0; padding-left: 0; }
-.reveal ul > li { position: relative; padding-left: 1.05em; margin: 0.32em 0; }
+.reveal ul { list-style: none; margin: 0; padding: 0; }
+.reveal ul > li { position: relative; padding-left: 1em; margin: 0.4em 0; }
 .reveal ul > li::before {
-  content: "";
-  position: absolute;
-  left: 0.12em; top: 0.62em;
-  width: 0.38em; height: 0.38em;
-  border-radius: 50%;
-  background: var(--azul);
+  content: ""; position: absolute; left: 0.1em; top: 0.6em;
+  width: 0.34em; height: 0.34em; border-radius: 50%; background: var(--tinta-3);
 }
-.reveal ul ul, .reveal ol ul { list-style: none; }
-.reveal ul ul > li { font-size: 0.9em; margin: 0.18em 0; }
-.reveal ul ul > li::before { background: var(--cinza); width: 0.3em; height: 0.3em; top: 0.6em; }
-.reveal ol > li { margin: 0.32em 0; }
-.reveal ol > li::marker { color: var(--azul); font-weight: 700; font-family: var(--serifa); }
+.reveal ol > li { margin: 0.4em 0; }
+.reveal ol > li::marker { color: var(--tinta-2); font-weight: 600; }
 
-/* -------------------------------------------------------------- figuras -- */
-
-.reveal img { border-radius: 6px; }
-.reveal .quarto-figure-center > figure { text-align: center; }
-.reveal figcaption, .reveal .legenda {
-  font-size: 0.56em;
-  color: var(--tinta-2);
-  text-align: left;
-  margin-top: 0.35em;
-  line-height: 1.4;
-}
-
-/* -------------------------------------------------------------- tabelas -- */
-
-.reveal table {
-  border-collapse: collapse;
-  font-size: 0.66em;
-  margin: 0.4em 0;
-  font-variant-numeric: tabular-nums;
-  width: 100%;
-}
-.reveal table th {
-  font-weight: 600;
-  color: var(--tinta-2);
-  border-bottom: 2px solid var(--tinta) !important;
-  border-top: none;
-  padding: 0.45em 0.9em;
-  text-align: right;
-}
-.reveal table td {
-  border-bottom: 1px solid var(--linha);
-  padding: 0.42em 0.9em;
-  text-align: right;
-}
-.reveal table th:first-child, .reveal table td:first-child { text-align: left; }
-.reveal table tbody tr:last-child td { border-bottom: 2px solid var(--tinta); }
-.reveal table tr.destaque td, .reveal table td.destaque { background: var(--azul-claro); font-weight: 600; }
-.reveal table .tag { font-size: 0.86em; vertical-align: 0.05em; }
-.reveal table .katex { font-size: 1em; }
-
-/* ---------------------------------------------------------- componentes -- */
-
-/* Pergunta / citação em destaque */
-.reveal .pergunta {
-  font-family: var(--serifa);
-  font-size: 1.32em;
-  line-height: 1.32;
-  font-weight: 500;
-  color: var(--tinta);
-  border-left: 6px solid var(--azul);
-  padding: 0.25em 0 0.25em 0.9em;
-  margin: 0.6em 0 0.8em;
-}
-
-/* Cartões com número grande */
-.reveal .cartoes { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 0.7em; margin-top: 0.4em; }
-.reveal .cartao {
-  background: #fff;
-  border: 1px solid var(--linha);
-  border-radius: 12px;
-  padding: 0.65em 0.8em 0.7em;
-  box-shadow: 0 1px 2px rgba(28, 27, 25, 0.04), 0 6px 18px -10px rgba(28, 27, 25, 0.12);
-}
-.reveal .cartao .num {
-  font-family: var(--serifa);
-  font-size: 1.9em;
-  font-weight: 600;
-  line-height: 1.05;
-  color: var(--azul);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.reveal .cartao .num.neutro { color: var(--tinta); }
-.reveal .cartao .rot { font-size: 0.58em; color: var(--tinta-2); line-height: 1.35; margin-top: 0.3em; }
-
-/* Caixa de fórmula */
-.reveal .formula {
-  background: #fff;
-  border: 1px solid var(--linha);
-  border-radius: 12px;
-  padding: 0.5em 0.9em;
-  margin: 0.4em 0 0.6em;
-  font-size: 0.86em;
-}
-.reveal .formula.azul { border-top: 4px solid var(--azul); }
-.reveal .formula.verde { border-top: 4px solid var(--verde); }
-
-/* Etiquetas com a cor de cada critério */
-.reveal .tag {
-  display: inline-block;
-  font-size: 0.62em;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 0.12em 0.6em;
-  border-radius: 999px;
-  vertical-align: 0.18em;
-}
-.reveal .tag.entropia { background: var(--azul-claro); color: var(--azul-escuro); }
-.reveal .tag.fisher { background: #e3f6ee; color: #0e6e4b; }
-.reveal .tag.mle { background: #fdf1d6; color: #8a5c00; }
-.reveal .tag.neutra { background: var(--fundo-2); color: var(--tinta-2); }
-
-/* Mensagem-chave abaixo de uma figura */
+/* Frase-conclusão abaixo de uma figura */
 .reveal .chave {
-  font-size: 0.72em;
-  background: var(--azul-claro);
-  border-radius: 10px;
-  padding: 0.45em 0.8em;
-  margin-top: 0.45em;
-  color: var(--tinta);
+  font-size: 0.74em; line-height: 1.4; color: var(--tinta);
+  border-left: 3px solid var(--azul); padding: 0.1em 0 0.1em 0.75em; margin-top: 0.6em;
+  max-width: 46em;
 }
-.reveal .chave strong { color: var(--azul-escuro); }
+.reveal .legenda, .reveal figcaption {
+  font-size: 0.56em; line-height: 1.4; color: var(--tinta-2); margin-top: 0.4em; max-width: 52em;
+}
+.reveal .lateral { font-size: 0.8em; }
+.reveal .lateral p { margin: 0 0 0.7em; }
 
-/* Texto auxiliar */
-.reveal .pequeno { font-size: 0.66em; color: var(--tinta-2); }
-.reveal .muted { color: var(--tinta-3); }
-.reveal .azul { color: var(--azul); }
-
-/* Ciclo do CAT (diagrama em HTML) */
-.reveal .ciclo { display: flex; align-items: stretch; gap: 0.35em; margin: 0.9em 0 0.5em; }
-.reveal .ciclo .passo {
-  flex: 1;
-  background: #fff;
-  border: 1px solid var(--linha);
-  border-radius: 12px;
-  padding: 0.5em 0.6em;
-  font-size: 0.62em;
-  line-height: 1.35;
-  color: var(--tinta-2);
-}
-.reveal .ciclo .passo b {
-  display: block;
-  font-family: var(--serifa);
-  font-size: 1.28em;
-  font-weight: 600;
-  color: var(--tinta);
-  margin-bottom: 0.2em;
-}
-.reveal .ciclo .passo.foco { border: 2px solid var(--azul); background: var(--azul-claro); }
-.reveal .ciclo .seta { align-self: center; color: var(--tinta-3); font-size: 0.9em; }
-
-/* Código */
-.reveal pre { border-radius: 10px; box-shadow: none; width: 100%; }
-.reveal pre code {
-  background: var(--fundo-2);
-  color: var(--tinta);
-  font-size: 0.6em;
-  line-height: 1.5;
-  padding: 0.8em 1em;
-  border-radius: 10px;
-  max-height: none;
-}
-.reveal code { font-family: var(--mono); }
-.reveal p code, .reveal li code {
-  background: var(--fundo-2);
-  padding: 0.05em 0.35em;
-  border-radius: 5px;
-  font-size: 0.85em;
+/* Pergunta de pesquisa */
+.reveal .pergunta {
+  font-size: 1.3em; line-height: 1.3; font-weight: 400; color: var(--tinta);
+  max-width: 21em; margin: 0.2em 0 1em;
 }
 
-/* Referências */
-.reveal .referencias p, .reveal .referencias li { font-size: 0.6em; line-height: 1.45; color: var(--tinta-2); }
+/* Figuras ----------------------------------------------------------------- */
 
-/* --------------------------------------------- chrome do reveal.js -- */
-
-.reveal .progress { color: var(--azul); height: 4px; }
-.reveal .slide-number {
-  background: transparent;
-  color: var(--tinta-3);
-  font-family: var(--sans);
-  font-size: 15px;
-  right: 22px; bottom: 16px;
-}
-.reveal .footer, .reveal .footer p { color: var(--tinta-3); font-size: 14px; bottom: 10px; }
-.reveal .controls { color: var(--azul); }
-
-/* Imagens: altura controlada no .qmd; aqui só a centralização */
-.reveal .slides img.r-stretch { max-height: 100%; }
+.reveal img { border-radius: 0; }
+.reveal .quarto-figure-center > figure { text-align: center; margin: 0; }
 .reveal p > img:only-child { display: block; margin-left: auto; margin-right: auto; }
 
-/* Slide de encerramento */
-.reveal .slides section.encerramento { text-align: center; }
-.reveal .slides section.encerramento h2 { display: inline-block; font-size: 2.2em; }
-.reveal .slides section.encerramento h2::after { left: 50%; transform: translateX(-50%); width: 1.6em; }
-.reveal .slides section.encerramento .pergunta {
-  border-left: none;
-  border-top: 1px solid var(--linha);
-  border-bottom: 1px solid var(--linha);
-  padding: 0.7em 1em;
-  max-width: 22em;
-  margin: 0.9em auto 1em;
-  font-style: italic;
+/* Tabelas ----------------------------------------------------------------- */
+
+.reveal table {
+  border-collapse: collapse; font-size: 0.64em; margin: 0.2em 0 0.4em; width: 100%;
+  font-variant-numeric: tabular-nums;
 }
+.reveal table th {
+  font-weight: 600; color: var(--tinta-2); text-align: right;
+  border-top: none; border-bottom: 1.5px solid var(--tinta) !important; padding: 0.45em 0.8em;
+}
+.reveal table td { border-bottom: 1px solid var(--fio); padding: 0.42em 0.8em; text-align: right; }
+.reveal table th:first-child, .reveal table td:first-child { text-align: left; }
+.reveal table tbody tr:last-child td { border-bottom: 1.5px solid var(--tinta); }
+.reveal table .katex { font-size: 1em; }
+
+/* Etiquetas com a cor de cada critério (identidade, igual às figuras) */
+.reveal .tag {
+  display: inline-block; font-size: 0.86em; font-weight: 600; line-height: 1.3;
+  padding: 0.05em 0.55em; border-radius: 4px; white-space: nowrap;
+}
+.reveal h3 .tag { font-size: 0.82em; }
+.reveal .tag.entropia { background: var(--azul-claro); color: var(--azul-escuro); }
+.reveal .tag.fisher { background: var(--laranja-claro); color: var(--laranja-escuro); }
+.reveal .tag.mle { background: var(--verde-claro); color: var(--verde-escuro); }
+.reveal .tag.neutra { background: var(--painel); color: var(--tinta-2); }
+
+/* Fórmulas ---------------------------------------------------------------- */
+
+.reveal .formula {
+  background: var(--painel); border-radius: 6px; padding: 0.35em 0.8em;
+  margin: 0.3em 0 0.6em; font-size: 0.8em; overflow: hidden;
+}
+.reveal .formula.azul { box-shadow: inset 0 3px 0 var(--azul); }
+.reveal .formula.laranja { box-shadow: inset 0 3px 0 var(--laranja); }
+.reveal .formula p { margin: 0.25em 0; }
+.reveal .formula .katex-display { margin: 0.45em 0; }
+
+/* Números de destaque: grandes e soltos, sobre um fio fino */
+.reveal .numeros { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 1.1em 2em; margin-top: 0.6em; }
+.reveal .numero { border-top: 2px solid var(--tinta); padding-top: 0.35em; }
+.reveal .numero .num { display: block; font-size: 2em; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; color: var(--azul-escuro); }
+.reveal .numero .rot { display: block; font-size: 0.62em; line-height: 1.35; color: var(--tinta-2); margin-top: 0.2em; }
+
+/* Ciclo do CAT ------------------------------------------------------------ */
+
+.reveal .ciclo { display: flex; align-items: stretch; gap: 0.4em; margin: 0.6em 0 1em; }
+.reveal .ciclo .passo {
+  flex: 1; border: 1px solid var(--fio); border-radius: 6px; padding: 0.55em 0.65em;
+  font-size: 0.6em; line-height: 1.35; color: var(--tinta-2);
+}
+.reveal .ciclo .passo b { display: block; font-size: 1.3em; font-weight: 600; color: var(--tinta); margin-bottom: 0.25em; }
+.reveal .ciclo .passo.foco { border: 2px solid var(--azul); background: var(--azul-claro); }
+.reveal .ciclo .seta { align-self: center; color: var(--tinta-3); font-size: 0.8em; }
+
+/* Referências ------------------------------------------------------------- */
+
+.reveal .referencias p, .reveal .referencias li { font-size: 0.66em; line-height: 1.45; color: var(--tinta-2); }
+.reveal .referencias li::before { display: none; }
+.reveal .referencias li { padding-left: 0; margin: 0.55em 0; }
+
+/* Encerramento */
+.reveal .slides section.encerramento h2 { font-size: 2.6em; letter-spacing: -0.025em; margin-bottom: 0.3em; }
+.reveal .slides section.encerramento p { color: var(--tinta-2); font-size: 1em; }
+
+/* Elementos do reveal.js -------------------------------------------------- */
+
+.reveal .progress { color: var(--azul); height: 3px; }
+.reveal .slide-number {
+  background: transparent; color: var(--tinta-3); font-family: var(--fonte);
+  font-size: 15px; right: 22px; bottom: 14px;
+}
+.reveal .controls { color: var(--tinta-3); }
+
+/* PDF (?print-pdf): fundo branco e sem elementos de navegação */
+html.print-pdf .reveal .slide-number, html.print-pdf .reveal .progress,
+html.print-pdf .reveal .controls { display: none !important; }
+html.print-pdf .reveal .slides .pdf-page { background: var(--papel); }
+
+/* Slides de seção sempre na mesma altura (o reveal.js centraliza cada um pela própria altura) */
+.reveal .slides section.level1.center { top: 0 !important; padding-top: 250px !important; }
+
+/* Layout vertical ---------------------------------------------------------- */
+/* O título fica no topo e o conteúdo é centralizado no espaço restante: as margens automáticas
+   do título e do último elemento visível dividem a sobra entre o alto e o baixo do conteúdo.
+   Só o slide visível (ou todos, na impressão) vira flex, para não exibir slides ocultos. */
+.reveal .slides section.slide.present:not(.level1):not(#title-slide),
+html.print-pdf .reveal .slides section.slide:not(.level1):not(#title-slide) {
+  display: flex !important; flex-direction: column; height: 100%; box-sizing: border-box;
+}
+.reveal .slides section.slide:not(.level1) > h2 { margin-bottom: auto; padding-bottom: 0.45em; }
+.reveal .slides section.slide:not(.level1) > :nth-last-child(1 of :not(aside, script, style)) { margin-bottom: auto; }
+.reveal .slides section.slide:not(.level1) > * { flex-shrink: 0; }
+
+/* Slides com tabela ou texto centralizado */
+.reveal .centro { text-align: center; }
+.reveal .centro table { width: auto; margin-left: auto; margin-right: auto; font-size: 0.74em; }
+.reveal .centro table td, .reveal .centro table th { padding: 0.5em 1.1em; }
+.reveal .centro .legenda, .reveal .centro .chave { margin-left: auto; margin-right: auto; text-align: center; }
+.reveal .centro .chave { border-left: none; border-top: 3px solid var(--azul); padding: 0.45em 0 0; max-width: 40em; }
+.reveal .centro .sobre { font-size: 0.82em; color: var(--tinta-2); margin: 0 0 0.5em; }
+
+/* Encerramento centralizado */
+.reveal .slides section.encerramento { text-align: center; justify-content: center; }
+.reveal .slides section.slide.encerramento > * { margin-top: 0; margin-bottom: 0.25em !important; }
+
+/* Grade de verificações e números maiores quando há espaço */
+.reveal .numeros.grandes .numero .num { font-size: 2.5em; }
+.reveal .numeros.grandes .numero .rot { font-size: 0.7em; }
+.reveal .lista-maior { font-size: 1.05em; }
+.reveal .proximos { background: var(--painel); border-radius: 6px; padding: 0.6em 0.9em 0.4em; font-size: 0.82em; margin-left: 4%; box-sizing: border-box; }
+.reveal .proximos h3 { font-size: 1em; margin-bottom: 0.3em; }
+.reveal .numero code { font-family: inherit; font-size: 1em; background: none; padding: 0; color: inherit; }
+.reveal .slides section.centro > h2 { text-align: left; }
+/* Tabela larga (área × critério × cenário) da seção "Outros cadernos" */
+.reveal .centro.compacta table { font-size: 0.6em; }
+.reveal .centro.compacta table td, .reveal .centro.compacta table th { padding: 0.32em 0.75em; white-space: nowrap; }

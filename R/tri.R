@@ -35,13 +35,15 @@ normalizar_log <- function(lp) {
   w / sum(w)
 }
 
-xlogx <- function(x) ifelse(x > 0, x * log(x), 0)
+# Medidas de informação em bits (log na base 2), como na disciplina
+# x log2 x, com 0 em x = 0 (pmax evita log(0) sem o custo de ifelse; mantém as dimensões)
+xlogx <- function(x) x * log2(pmax(x, .Machine$double.xmin))
 
 eap <- function(w, theta) sum(w * theta)
 psd <- function(w, theta) sqrt(max(sum(w * theta^2) - sum(w * theta)^2, 0))
 
-# Entropia discreta da posteriori na grade fixa. Difere da entropia diferencial por
-# log(passo), uma constante que não muda o argmin entre itens.
+# Entropia discreta da posteriori na grade fixa, em bits. Difere da entropia diferencial
+# por log2(passo), uma constante que não muda o argmin entre itens.
 entropia <- function(w) -sum(xlogx(w))
 
 # Log-verossimilhança de um padrão (itens j, respostas x) avaliada em theta

@@ -1,22 +1,16 @@
 # Figuras e tabelas a partir de results/*.parquet (gerados por scripts/02_simular.R)
-source("R/metricas.R")
+source("R/metricas.R"); source("R/dados.R")
 library(ggplot2)
 dir.create("figures", showWarnings = FALSE)
 
 AMOSTRAS <- c(A1 = "A1: post-hoc, aleatória", A2 = "A2: post-hoc, quartil superior",
               S1 = "S1: 3PL, θ empírico", S2 = "S2: 3PL, θ em grade")
-NOMES <- c(entropia = "Entropia esperada", mepv = "MEPV", mfi_eap = "Fisher (EAP)",
-           mfi_mle = "Fisher (MLE)", lwi = "LWI", kl = "KL global", aleatorio = "Aleatório")
-# Paleta categórica de referência, em ordem fixa; o controle aleatório fica em cinza
+# NOMES vem de R/metricas.R. Paleta categórica de referência na ordem de NOMES (entropia em
+# azul, Fisher EAP em laranja e Fisher MLE em verde, como nos slides); o aleatório fica em cinza
 CORES <- setNames(c("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#8c8b85"),
                   NOMES)
 
-ler <- function(a) {
-  traj <- arrow::read_parquet(sprintf("results/trajetorias_%s.parquet", a))
-  info <- arrow::read_parquet(sprintf("results/examinados_%s.parquet", a))
-  ref <- if (startsWith(a, "S")) "theta_verdadeiro" else "theta_completo"
-  com_referencia(traj, info, ref)[, amostra := AMOSTRAS[a]]
-}
+ler <- function(a) ler_resultado(a)$d[, amostra := AMOSTRAS[a]]
 dados <- lapply(names(AMOSTRAS), ler)
 names(dados) <- names(AMOSTRAS)
 

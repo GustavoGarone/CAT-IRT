@@ -35,12 +35,12 @@ test_that("posteriori de 1 item na grade bate com integração numérica", {
     z <- integrate(f, -Inf, Inf)$value
     m <- integrate(function(t) t * f(t), -Inf, Inf)$value / z
     v <- integrate(function(t) (t - m)^2 * f(t), -Inf, Inf)$value / z
-    h <- integrate(function(t) { d <- f(t) / z; ifelse(d > 0, -d * log(d), 0) }, -Inf, Inf)$value
+    h <- integrate(function(t) { d <- f(t) / z; ifelse(d > 0, -d * log2(d), 0) }, -Inf, Inf)$value
     w <- post_direta(ctx, 1, x)
     expect_equal(eap(w, ctx$theta), m, tolerance = 1e-5)
     expect_equal(psd(w, ctx$theta)^2, v, tolerance = 1e-4)  # discretização da grade
-    # Entropia discreta = entropia diferencial - log(passo)
-    expect_equal(entropia(w), h - log(ctx$passo), tolerance = 1e-4)
+    # Entropia discreta = entropia diferencial - log2(passo), em bits
+    expect_equal(entropia(w), h - log2(ctx$passo), tolerance = 1e-4)
   }
 })
 
